@@ -4,7 +4,7 @@ from ninas.catalog.models import Category, MenuItem, RestaurantSettings
 
 from .models import Fulfillment, Order, OrderStatus, PaymentMethod, Quote
 from .phone import InvalidPhone, normalise_phone
-from .pricing import MAX_LINES, MAX_QUANTITY_PER_LINE
+from .pricing import MAX_LINES, MAX_QUANTITY_PER_LINE, normalise_items
 
 GUEST_TOKEN_PATTERN = r"^[A-Za-z0-9_-]{43,128}$"  # ≥ 256 bits of base64url entropy from the device
 
@@ -74,6 +74,12 @@ class QuoteRequestSerializer(serializers.Serializer):
     fulfillment = serializers.ChoiceField(choices=Fulfillment.choices)
     items = CartItemSerializer(many=True, max_length=MAX_LINES)
     destination = DestinationSerializer(required=False, allow_null=True)
+
+    def validate_items(self, items):
+        items = normalise_items(items)
+        if any(item["quantity"] > MAX_QUANTITY_PER_LINE for item in items):
+            raise serializers.ValidationError(f"Order at most {MAX_QUANTITY_PER_LINE} of each menu item.")
+        return items
 
 
 class QuoteLineSerializer(serializers.Serializer):

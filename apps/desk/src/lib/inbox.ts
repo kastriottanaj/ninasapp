@@ -72,8 +72,8 @@ export function evidence(c: ChannelStatus, now: Date = new Date()): string[] {
     lines.push(`${count}, latest ${stamp(c.last_event_at, now)}`);
   }
   if (c.rejected_signatures > 0) {
-    const plural = c.rejected_signatures === 1 ? 'request' : 'requests';
-    lines.push(`${c.rejected_signatures} unsigned or wrongly signed ${plural} refused${c.last_rejected_at ? `, latest ${stamp(c.last_rejected_at, now)}` : ''}`);
+    const plural = c.rejected_signatures === 1 ? 'refusal' : 'refusals';
+    lines.push(`${c.rejected_signatures} previously recorded signature ${plural}${c.last_rejected_at ? `, latest ${stamp(c.last_rejected_at, now)}` : ''}`);
   }
   if (c.foreign_account_events > 0) {
     lines.push(`${c.foreign_account_events} event${c.foreign_account_events === 1 ? '' : 's'} for another account ignored`);

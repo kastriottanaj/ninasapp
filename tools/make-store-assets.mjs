@@ -24,7 +24,7 @@ const cutlery = (color, size) =>
 const mark = (color, px) =>
   `<div style="display:flex;flex-direction:column;align-items:center;gap:${px * 0.12}px">${cutlery(color, px * 0.62)}<div style="font:700 ${px}px/1 G;letter-spacing:${px * 0.08}px;color:${color};padding-left:${px * 0.08}px">NINA’S</div></div>`;
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage();
 async function render(file, w, h, body, type = 'png') {
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });

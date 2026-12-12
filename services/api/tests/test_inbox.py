@@ -112,8 +112,7 @@ def test_unsigned_or_wrongly_signed_bodies_are_rejected_and_not_stored(signature
     response = post_meta("instagram", ig_text(), signature=signature)
     assert response.status_code == 403
     assert not WebhookDelivery.objects.exists() and not Message.objects.exists()
-    state = ChannelState.objects.get(channel="instagram")
-    assert state.rejected_signatures == 1 and state.last_rejected_at is not None
+    assert not ChannelState.objects.exists()
 
 
 def test_signature_is_checked_against_the_raw_bytes():
@@ -221,7 +220,7 @@ def test_a_stored_body_is_acknowledged_even_if_processing_crashes(monkeypatch):
 
 def test_purge_removes_old_raw_bodies_but_keeps_messages():
     post_meta("instagram", ig_text())
-    WebhookDelivery.objects.update(received_at=timezone.now() - timedelta(days=31))
+    WebhookDelivery.objects.update(received_at=timezone.now() - timedelta(days=31), error_count=1)
     post_meta("instagram", ig_text("Edhe një pyetje", mid="ig_mid_2"))
     call_command("purge_webhook_deliveries", "--days", "30", stdout=io.StringIO())
     assert WebhookDelivery.objects.count() == 1 and Message.objects.count() == 2

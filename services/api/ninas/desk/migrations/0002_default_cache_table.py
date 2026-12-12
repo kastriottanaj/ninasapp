@@ -1,0 +1,12 @@
+from django.core.management import call_command
+from django.db import migrations
+
+
+def create_default_cache_table(apps, schema_editor):
+    call_command("createcachetable", "ninas_cache", database=schema_editor.connection.alias, verbosity=0)
+
+
+class Migration(migrations.Migration):
+    dependencies = [("desk", "0001_initial")]
+
+    operations = [migrations.RunPython(create_default_cache_table, migrations.RunPython.noop)]

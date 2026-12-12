@@ -13,8 +13,16 @@ const MESSAGES: Record<string, string> = {
   throttled: 'Too many attempts. Wait a minute before trying again.',
 };
 
-function safeNext(value: string | null) {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/orders';
+function safeNext(value: string | null, origin: string) {
+  const fallback = new URL('/orders', origin);
+  if (!value) return fallback;
+  try {
+    const target = new URL(value, origin);
+    const deskPaths = ['/orders', '/inbox', '/map'];
+    return target.origin === origin && deskPaths.includes(target.pathname) ? target : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export function LoginForm() {
@@ -32,7 +40,7 @@ export function LoginForm() {
     setError('');
     try {
       await api('staff/login', { method: 'POST', body: { username, password, ...(needsOtp ? { otp } : {}) } });
-      window.location.assign(safeNext(params.get('next')));
+      window.location.assign(safeNext(params.get('next'), window.location.origin));
     } catch (err) {
       const code = err instanceof ApiError ? (err.status === 429 ? 'throttled' : String(err.body.code ?? '')) : '';
       if (code === 'otp_required' || code === 'invalid_otp') setNeedsOtp(true);

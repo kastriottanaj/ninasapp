@@ -158,14 +158,13 @@ try {
   await desk.waitForSelector('dialog.modal[open] .connection');
   const pills = await desk.$$eval('dialog.modal .connhead', (els) => els.map((e) => `${e.querySelector('b').textContent}: ${e.querySelector('.count').textContent}`));
   if (JSON.stringify(pills) !== JSON.stringify(['Instagram: Demo', 'WhatsApp: Demo', 'Viber: Demo'])) throw new Error(`Unexpected states ${JSON.stringify(pills)}`);
-  await waitText(desk, 'unsigned or wrongly signed');
   await desk.click('dialog.modal .connection summary');
   await waitText(desk, '/webhooks/instagram');
   await waitText(desk, 'INSTAGRAM_APP_SECRET');
   await shot(desk, '18-desk-channels');
   await desk.keyboard.press('Escape');
   await desk.waitForSelector('dialog.modal:not([open])');
-  ok('Channels: all three “Demo” on this development server, with the refused unsigned request and missing settings listed');
+  ok('Channels: all three “Demo” on this development server, with missing settings listed');
 
   // ── Phone-sized desk ──────────────────────────────────────────────────────────────────────
   const phone = await context.newPage();

@@ -1,3 +1,6 @@
+from collections.abc import Mapping
+from hashlib import sha256
+
 from rest_framework.throttling import SimpleRateThrottle
 
 
@@ -11,14 +14,16 @@ class LoginIpThrottle(SimpleRateThrottle):
 
 
 class LoginUsernameThrottle(SimpleRateThrottle):
-    """Limits guesses against one account even when they come from many addresses."""
+    """Apply the longer login limit to each account and client address pair."""
 
     scope = "login_user"
 
     def get_cache_key(self, request, view):
-        if request.method != "POST":
+        if request.method != "POST" or not isinstance(request.data, Mapping):
             return None
-        username = str(request.data.get("username", "")).strip().lower()[:150]
-        if not username:
+        username = request.data.get("username")
+        if not isinstance(username, str) or not username.strip():
             return None
-        return self.cache_format % {"scope": self.scope, "ident": username}
+        identity = f"{self.get_ident(request)}\n{username.strip().lower()[:150]}"
+        digest = sha256(identity.encode(errors="surrogatepass")).hexdigest()
+        return self.cache_format % {"scope": self.scope, "ident": digest}

@@ -161,6 +161,17 @@ check confirms the receipt follows and survives a restart. See
 * The three mobile variants have different names and identifiers, so they install side by side.
 * `NINAS_API_ORIGIN` tells the desk where the API is (default `http://127.0.0.1:8000`). The desk
   proxies `/api/*`, so the session cookie stays same-origin and HTTP-only.
+* Run `python manage.py migrate` before starting staging or production. It provisions the default
+  `ninas_cache` table used for throttling. For a custom database cache table set through `CACHE_URL`,
+  run `python manage.py createcachetable` too.
+* Django uses its socket peer for rate limits by default. Behind a TLS-terminating proxy, restrict
+  direct access to the API and configure the ingress to discard client-supplied `X-Forwarded-Proto`
+  and `X-Forwarded-For` and write its own values. Then enable `DJANGO_TRUST_PROXY_SSL_HEADER` and
+  set `DJANGO_NUM_PROXIES` to the number of trusted proxy hops in the forwarded address chain.
+  Use ingress rate limits for public order, login, and webhook routes.
+* HSTS covers the API host by default. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS` once all subdomains
+  support HTTPS. Set `DJANGO_HSTS_PRELOAD` and `DJANGO_HSTS_SECONDS` for a domain ready for browser
+  preload enrollment.
 
 ## 6. Shared contract
 

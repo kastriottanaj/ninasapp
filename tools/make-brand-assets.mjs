@@ -23,7 +23,7 @@ const cutlery = (color, size) => `<svg width="${size}" height="${size}" viewBox=
 const mark = (color, wordPx, withCutlery = true) =>
   `<div style="display:flex;flex-direction:column;align-items:center;gap:${wordPx * 0.12}px">${withCutlery ? cutlery(color, wordPx * 0.62) : ''}<div style="font:700 ${wordPx}px/1 G;letter-spacing:${wordPx * 0.08}px;color:${color};padding-left:${wordPx * 0.08}px">NINA’S</div></div>`;
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage();
 
 async function render(file, w, h, body, { transparent = false, scale = 1 } = {}) {

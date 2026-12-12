@@ -10,7 +10,7 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from .models import NEXT_STATUS, Order, OrderEvent, OrderLine, OrderStatus, Quote
-from .pricing import Pricing, quote_signature, reprice, save_quote
+from .pricing import MAX_QUANTITY_PER_LINE, Pricing, quote_signature, reprice, save_quote
 
 
 class OrderError(Exception):
@@ -106,6 +106,9 @@ def place_order(
 
     quote = Quote.objects.filter(pk=quote_id).first()
     if quote is None:
+        raise QuoteNotFound(QuoteNotFound.code)
+    if any(item["quantity"] > MAX_QUANTITY_PER_LINE for item in quote.items):
+        # Quotes created before the aggregate limit was enforced need to be replaced.
         raise QuoteNotFound(QuoteNotFound.code)
 
     fresh: Pricing = reprice(quote)

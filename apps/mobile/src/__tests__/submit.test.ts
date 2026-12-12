@@ -59,6 +59,21 @@ describe('submitOrder', () => {
     expect((await listReceipts())[0]).toEqual(expect.objectContaining({ number: 1001, token: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/) }));
   });
 
+  it('keeps the pending order when saving a confirmed receipt fails', async () => {
+    const api = fakeApi();
+    const storage = jest.requireMock<{ setItemAsync: jest.Mock }>('expo-secure-store');
+    const setItem = storage.setItemAsync.getMockImplementation()!;
+    storage.setItemAsync.mockImplementationOnce(setItem).mockRejectedValueOnce(new Error('Storage unavailable'));
+
+    await expect(submitOrder(quote, contact)).rejects.toThrow('Storage unavailable');
+    expect(await getPending()).not.toBeNull();
+
+    await expect(submitOrder(quote, contact)).resolves.toMatchObject({ kind: 'placed', replayed: true });
+    expect(api.posts).toHaveLength(1);
+    expect(await listReceipts()).toHaveLength(1);
+    expect(await getPending()).toBeNull();
+  });
+
   it('a retry after a timed-out answer finds the saved order instead of creating another', async () => {
     const api = fakeApi();
     api.setMode('lose-response');

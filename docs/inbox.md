@@ -35,7 +35,7 @@ provider’s send API. Staff reply in the original app (Instagram, WhatsApp, Vib
 | **Receiving** | At least one correctly signed message addressed to Nina’s account has been stored |
 
 Below each state the dialog lists the evidence it is based on: callback verified, messages
-received, refused unsigned requests, and events addressed to another account. It never shows a
+received, recorded historical signature refusals, and events addressed to another account. It never shows a
 secret value.
 
 ## Connecting a channel
@@ -106,7 +106,7 @@ Guide: https://developers.viber.com/docs/api/rest-bot-api/
 1. **Authenticity first.** Instagram and WhatsApp requests must carry `X-Hub-Signature-256`, an
    HMAC-SHA256 of the raw body with the app secret. Viber requests must carry
    `X-Viber-Content-Signature`, an HMAC-SHA256 with the bot token. The check runs on the raw
-   bytes, before parsing. Anything unsigned or wrongly signed gets 403 and is counted. Meta’s
+   bytes, before parsing. Anything unsigned or wrongly signed gets 403 and appears in access logs. Meta’s
    verification `GET` echoes `hub.challenge` only for the right verify token.
 2. **Stored before it is applied.** Each signed body is saved (`WebhookDelivery`), then every
    event in it is applied in its own transaction. One bad event is counted and skipped, and the
@@ -123,14 +123,15 @@ Operations:
 
 ```bash
 python manage.py reprocess_webhooks                # re-apply stored bodies with failed events (safe to repeat)
-python manage.py purge_webhook_deliveries --days 30   # run daily: drops processed raw bodies; messages stay
+python manage.py purge_webhook_deliveries --days 30   # run daily: drops expired raw bodies; messages stay
 ```
 
 ## Privacy
 
 * Logs never contain message text, names, phone numbers or provider IDs; a test enforces this.
   The log filter also masks `hub.verify_token` and `hub.challenge` in access-log lines.
-* Raw webhook bodies (which contain message text) are deleted after 30 days by the purge command.
+* Raw webhook bodies (which contain message text) are deleted after 30 days by the purge command,
+  including deliveries that still have processing errors. Reprocess failures within that window.
   The Django admin lists deliveries without their content.
 * The WhatsApp number is stored only to suggest matching orders.
 * Staff inbox endpoints require the desk administrator; responses are `no-store`.

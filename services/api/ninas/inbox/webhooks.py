@@ -15,7 +15,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseForbidden, HttpRe
 from django.views.decorators.csrf import csrf_exempt
 
 from .channels import config
-from .ingest import NotStored, note_rejected, note_verified, receive
+from .ingest import NotStored, note_verified, receive
 from .models import Channel
 from .signatures import valid_meta_signature, valid_viber_signature
 
@@ -36,7 +36,6 @@ def _meta_challenge(request: HttpRequest, channel: str) -> HttpResponse:
     ):
         note_verified(channel)
         return HttpResponse(challenge, content_type="text/plain; charset=utf-8")
-    note_rejected(channel)
     return HttpResponseForbidden()
 
 
@@ -59,7 +58,6 @@ def _meta_webhook(request: HttpRequest, channel: str) -> HttpResponse:
         return HttpResponseNotAllowed(["GET", "POST"])
     raw = request.body
     if not valid_meta_signature(raw, request.headers.get("X-Hub-Signature-256"), config(channel)["app_secret"]):
-        note_rejected(channel)
         return HttpResponseForbidden()
     return _accept(channel, raw)
 
@@ -80,6 +78,5 @@ def viber(request: HttpRequest) -> HttpResponse:
         return HttpResponseNotAllowed(["POST"])
     raw = request.body
     if not valid_viber_signature(raw, request.headers.get("X-Viber-Content-Signature"), config(Channel.VIBER)["auth_token"]):
-        note_rejected(Channel.VIBER)
         return HttpResponseForbidden()
     return _accept(Channel.VIBER, raw)

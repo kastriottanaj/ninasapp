@@ -6,10 +6,10 @@ import { clearPending, getPending, saveReceipt, setPending } from './receipts';
 
 export type Contact = { name: string; phone: string; note: string };
 
-async function landed(token: string, receipt: Receipt): Promise<PlaceOrderResult> {
+async function landed(token: string, receipt: Receipt, replayed = true): Promise<PlaceOrderResult> {
   await saveReceipt({ number: receipt.number, token, placedAt: receipt.created_at });
   await clearPending();
-  return { kind: 'placed', receipt, replayed: true };
+  return { kind: 'placed', receipt, replayed };
 }
 
 /**
@@ -55,9 +55,9 @@ export async function submitOrder(quote: Quote, contact: Contact): Promise<Place
     const receipt = await getReceipt(pending.guestToken);
     if (receipt) return landed(pending.guestToken, receipt);
   }
-  await clearPending(); // a definite answer arrived
   if (result.kind === 'placed') {
-    await saveReceipt({ number: result.receipt.number, token: pending.guestToken, placedAt: result.receipt.created_at });
+    return landed(pending.guestToken, result.receipt, result.replayed);
   }
+  await clearPending(); // a definite answer arrived
   return result;
 }

@@ -101,7 +101,7 @@ describe('channel evidence', () => {
     ).toEqual([
       'Callback verified 10:00',
       '3 messages received, latest 12:43',
-      '1 unsigned or wrongly signed request refused, latest 11:00',
+      '1 previously recorded signature refusal, latest 11:00',
       '2 events for another account ignored',
     ]);
   });

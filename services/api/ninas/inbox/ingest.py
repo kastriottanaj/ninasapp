@@ -63,13 +63,6 @@ def _state(channel: str) -> ChannelState:
     return ChannelState.objects.get_or_create(channel=channel)[0]
 
 
-def note_rejected(channel: str) -> None:
-    _state(channel)
-    ChannelState.objects.filter(channel=channel).update(
-        rejected_signatures=F("rejected_signatures") + 1, last_rejected_at=timezone.now()
-    )
-
-
 def note_verified(channel: str) -> None:
     _state(channel)
     ChannelState.objects.filter(channel=channel).update(challenge_verified_at=timezone.now())

@@ -1,0 +1,29 @@
+import type { NextConfig } from 'next';
+
+// The desk talks to Django through this same origin, so the session cookie stays first-party,
+// HTTP-only and SameSite=Lax, and CSRF checks see a same-origin request.
+const API_ORIGIN = process.env.NINAS_API_ORIGIN ?? 'http://127.0.0.1:8000';
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` }];
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+          { key: 'Permissions-Policy', value: 'geolocation=(), camera=(), microphone=()' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

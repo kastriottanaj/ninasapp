@@ -1,0 +1,13 @@
+{
+  "name": "ninas-tools",
+  "private": true,
+  "type": "module",
+  "description": "Repository tooling: brand asset generation and the end-to-end first-order check (uses the locally installed Google Chrome).",
+  "scripts": {
+    "brand-assets": "node make-brand-assets.mjs",
+    "e2e": "node e2e-first-order.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "24.43.1"
+  }
+}

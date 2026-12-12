@@ -1,0 +1,989 @@
+openapi: 3.0.3
+info:
+  title: Nina's API
+  version: 1.0.0
+  description: Menu, quotes, guest orders, the restaurant desk and the messaging inbox.
+paths:
+  /api/v1/menu:
+    get:
+      operationId: getMenu
+      description: 'Guest endpoints: no session, no cookies, no CSRF. Each one opts
+        in explicitly.'
+      tags:
+      - menu
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuResponse'
+          description: ''
+  /api/v1/orders:
+    post:
+      operationId: createOrder
+      description: 'Guest endpoints: no session, no cookies, no CSRF. Each one opts
+        in explicitly.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Client-generated key reused on every retry of the same submission.
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Order created.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Retry of an order that already exists.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteChanged'
+          description: Prices or availability changed.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Quote not eligible or key reused.
+  /api/v1/quotes:
+    post:
+      operationId: createQuote
+      description: 'Guest endpoints: no session, no cookies, no CSRF. Each one opts
+        in explicitly.'
+      tags:
+      - quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+  /api/v1/receipt:
+    get:
+      operationId: getReceipt
+      description: 'Guest endpoints: no session, no cookies, no CSRF. Each one opts
+        in explicitly.'
+      parameters:
+      - in: header
+        name: X-Guest-Token
+        schema:
+          type: string
+        description: The private token the device generated when it placed the order.
+        required: true
+      tags:
+      - receipt
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/csrf:
+    get:
+      operationId: staffCsrf
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+          description: ''
+  /api/v1/staff/deliveries:
+    get:
+      operationId: staffDeliveries
+      description: 'Map feed: active delivery destinations exactly as the guests confirmed
+        them.'
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deliveries'
+          description: ''
+  /api/v1/staff/login:
+    post:
+      operationId: staffLogin
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/logout:
+    post:
+      operationId: staffLogout
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/staff/orders:
+    get:
+      operationId: staffListOrders
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Number, guest, phone, address or dish.
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - active
+          - all
+          - completed
+          - new
+          - preparing
+          - ready
+          default: active
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffOrder'
+          description: ''
+  /api/v1/staff/orders/{number}:
+    get:
+      operationId: staffGetOrder
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/orders/{number}/transition:
+    post:
+      operationId: staffTransitionOrder
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaleOrder'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/overview:
+    get:
+      operationId: staffOverview
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+          description: ''
+  /api/v1/staff/session:
+    get:
+      operationId: staffSession
+      description: Used by the desk's server to decide whether to render any staff
+        HTML at all.
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+components:
+  schemas:
+    CartItemRequest:
+      type: object
+      properties:
+        menu_item_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 20
+          minimum: 1
+      required:
+      - menu_item_id
+      - quantity
+    CategoryEnum:
+      enum:
+      - pizza
+      - burger
+      - wrap
+      type: string
+      description: |-
+        * `pizza` - Pizza
+        * `burger` - Burger
+        * `wrap` - Wrap
+    CodeEnum:
+      enum:
+      - empty_cart
+      - unknown_item
+      - item_unavailable
+      - destination_required
+      - address_required
+      - out_of_zone
+      - closed
+      type: string
+      description: |-
+        * `empty_cart` - empty_cart
+        * `unknown_item` - unknown_item
+        * `item_unavailable` - item_unavailable
+        * `destination_required` - destination_required
+        * `address_required` - address_required
+        * `out_of_zone` - out_of_zone
+        * `closed` - closed
+    Csrf:
+      type: object
+      properties:
+        csrf_token:
+          type: string
+      required:
+      - csrf_token
+    CustomerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - name
+      - phone
+    Deliveries:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+        pickup:
+          $ref: '#/components/schemas/PickupPoint'
+      required:
+      - orders
+      - pickup
+    DestinationRequest:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        address_line:
+          type: string
+          default: ''
+          maxLength: 160
+        address_details:
+          type: string
+          default: ''
+          maxLength: 160
+      required:
+      - lat
+      - lng
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+    Estimate:
+      type: object
+      properties:
+        min_minutes:
+          type: integer
+        max_minutes:
+          type: integer
+      required:
+      - max_minutes
+      - min_minutes
+    FulfillmentEnum:
+      enum:
+      - delivery
+      - pickup
+      type: string
+      description: |-
+        * `delivery` - Delivery
+        * `pickup` - Pickup
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+        otp:
+          oneOf:
+          - type: string
+            pattern: ^\d{6}$
+          - type: string
+            maxLength: 0
+      required:
+      - password
+      - username
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        price_cents:
+          type: integer
+          readOnly: true
+        image_key:
+          type: string
+          readOnly: true
+          description: Key of the bundled photo in the mobile app (e.g. 'pizza').
+        is_available:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+          readOnly: true
+          description: Shown as the wide hero on Kreu.
+        is_popular:
+          type: boolean
+          readOnly: true
+          description: Shown under 'Më të preferuarat'.
+      required:
+      - category
+      - description
+      - id
+      - image_key
+      - is_available
+      - is_featured
+      - is_popular
+      - name
+      - price_cents
+      - slug
+    MenuResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+        restaurant:
+          $ref: '#/components/schemas/RestaurantPublic'
+      required:
+      - items
+      - restaurant
+    NullEnum:
+      enum:
+      - null
+    OrderCreateRequest:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          format: uuid
+        guest_token:
+          type: string
+          writeOnly: true
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]{43,128}$
+        customer:
+          $ref: '#/components/schemas/CustomerRequest'
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+      required:
+      - customer
+      - guest_token
+      - quote_id
+    OrderStatusEnum:
+      enum:
+      - new
+      - preparing
+      - ready
+      - completed
+      type: string
+      description: |-
+        * `new` - New
+        * `preparing` - Preparing
+        * `ready` - Ready
+        * `completed` - Completed
+    Overview:
+      type: object
+      properties:
+        active_orders:
+          type: integer
+        new_orders:
+          type: integer
+        in_kitchen:
+          type: integer
+        unread_conversations:
+          type: integer
+      required:
+      - active_orders
+      - in_kitchen
+      - new_orders
+      - unread_conversations
+    PaymentMethodEnum:
+      enum:
+      - cash
+      type: string
+      description: '* `cash` - Cash on delivery or pickup'
+    PickupPoint:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+      required:
+      - address
+      - lat
+      - lng
+      - name
+    Problem:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        menu_item_id:
+          type: integer
+        name:
+          type: string
+      required:
+      - code
+    Quote:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+        fulfillment:
+          $ref: '#/components/schemas/FulfillmentEnum'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteLine'
+        food_cents:
+          type: integer
+          readOnly: true
+        delivery_cents:
+          type: integer
+          readOnly: true
+          nullable: true
+        total_cents:
+          type: integer
+          readOnly: true
+        eligible:
+          type: boolean
+          readOnly: true
+        zone_name:
+          type: string
+          readOnly: true
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/Problem'
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/QuoteDestination'
+          nullable: true
+          readOnly: true
+      required:
+      - delivery_cents
+      - destination
+      - eligible
+      - expires_at
+      - food_cents
+      - fulfillment
+      - id
+      - lines
+      - problems
+      - total_cents
+      - zone_name
+    QuoteChanged:
+      type: object
+      properties:
+        code:
+          type: string
+        quote:
+          $ref: '#/components/schemas/Quote'
+        previous_total_cents:
+          type: integer
+      required:
+      - code
+      - previous_total_cents
+      - quote
+    QuoteDestination:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        address_line:
+          type: string
+        address_details:
+          type: string
+      required:
+      - address_details
+      - address_line
+      - lat
+      - lng
+    QuoteLine:
+      type: object
+      properties:
+        menu_item_id:
+          type: integer
+        name:
+          type: string
+        unit_price_cents:
+          type: integer
+        quantity:
+          type: integer
+        line_total_cents:
+          type: integer
+        available:
+          type: boolean
+      required:
+      - available
+      - line_total_cents
+      - menu_item_id
+      - name
+      - quantity
+      - unit_price_cents
+    QuoteRequestRequest:
+      type: object
+      properties:
+        fulfillment:
+          $ref: '#/components/schemas/FulfillmentEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemRequest'
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/DestinationRequest'
+          nullable: true
+      required:
+      - fulfillment
+      - items
+    Receipt:
+      type: object
+      properties:
+        number:
+          type: integer
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        status_changed_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        fulfillment:
+          $ref: '#/components/schemas/FulfillmentEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        customer_name:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+        food_cents:
+          type: integer
+        delivery_cents:
+          type: integer
+        total_cents:
+          type: integer
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/ReceiptDestination'
+          nullable: true
+        pickup:
+          allOf:
+          - $ref: '#/components/schemas/PickupPoint'
+          nullable: true
+        estimate:
+          allOf:
+          - $ref: '#/components/schemas/Estimate'
+          nullable: true
+      required:
+      - created_at
+      - customer_name
+      - delivery_cents
+      - destination
+      - estimate
+      - food_cents
+      - fulfillment
+      - lines
+      - number
+      - payment_method
+      - pickup
+      - status
+      - status_changed_at
+      - total_cents
+    ReceiptDestination:
+      type: object
+      properties:
+        address_line:
+          type: string
+        address_details:
+          type: string
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        zone_name:
+          type: string
+      required:
+      - address_details
+      - address_line
+      - lat
+      - lng
+      - zone_name
+    ReceiptLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price_cents:
+          type: integer
+        line_total_cents:
+          type: integer
+      required:
+      - line_total_cents
+      - name
+      - quantity
+      - unit_price_cents
+    RestaurantPublic:
+      type: object
+      properties:
+        accepting_orders:
+          type: boolean
+          readOnly: true
+        pickup:
+          allOf:
+          - $ref: '#/components/schemas/PickupPoint'
+          readOnly: true
+      required:
+      - accepting_orders
+      - pickup
+    Session:
+      type: object
+      properties:
+        username:
+          type: string
+        display_name:
+          type: string
+        mfa_verified:
+          type: boolean
+      required:
+      - display_name
+      - mfa_verified
+      - username
+    StaffOrder:
+      type: object
+      properties:
+        number:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        version:
+          type: integer
+          readOnly: true
+        next_status:
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        fulfillment:
+          $ref: '#/components/schemas/FulfillmentEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        customer_name:
+          type: string
+          readOnly: true
+        customer_phone:
+          type: string
+          readOnly: true
+          description: E.164
+        note:
+          type: string
+          readOnly: true
+        address_line:
+          type: string
+          readOnly: true
+        address_details:
+          type: string
+          readOnly: true
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        zone_name:
+          type: string
+          readOnly: true
+        food_cents:
+          type: integer
+          readOnly: true
+        delivery_cents:
+          type: integer
+          readOnly: true
+        total_cents:
+          type: integer
+          readOnly: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrderLine'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status_changed_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address_details
+      - address_line
+      - created_at
+      - customer_name
+      - customer_phone
+      - delivery_cents
+      - food_cents
+      - fulfillment
+      - lat
+      - lines
+      - lng
+      - next_status
+      - note
+      - number
+      - payment_method
+      - status
+      - status_changed_at
+      - total_cents
+      - version
+      - zone_name
+    StaffOrderLine:
+      type: object
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit_price_cents:
+          type: integer
+        line_total_cents:
+          type: integer
+      required:
+      - line_total_cents
+      - name
+      - quantity
+      - unit_price_cents
+    StaleOrder:
+      type: object
+      properties:
+        code:
+          type: string
+        order:
+          $ref: '#/components/schemas/StaffOrder'
+      required:
+      - code
+      - order
+    TransitionRequest:
+      type: object
+      properties:
+        to_status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        expected_version:
+          type: integer
+          minimum: 1
+      required:
+      - expected_version
+      - to_status
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ninas_desk_session

@@ -36,6 +36,7 @@ export function DeskMap({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [instance, setInstance] = useState<Instance | null>(null);
+  const activeMap = useRef<Leaflet.Map | null>(null);
   const onSelectRef = useRef(onSelect);
   const lastFocus = useRef('');
   useEffect(() => {
@@ -47,13 +48,17 @@ export function DeskMap({
     let created: Leaflet.Map | null = null;
     import('leaflet').then((L) => {
       if (cancelled || !host.current) return;
-      created = L.map(host.current, { zoomControl: true, attributionControl: true, keyboard: true });
+      // Leaflet 1.9 can finish an animated zoom after remove() has deleted its map pane.
+      created = L.map(host.current, { zoomControl: true, attributionControl: true, keyboard: true, zoomAnimation: false });
+      activeMap.current = created;
+      lastFocus.current = '';
       L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(created);
       created.setView([42.6629, 21.1655], 13);
       setInstance({ L, map: created, layer: L.layerGroup().addTo(created) });
     });
     return () => {
       cancelled = true;
+      activeMap.current = null;
       created?.remove();
     };
   }, []);
@@ -61,7 +66,7 @@ export function DeskMap({
   const pinsKey = JSON.stringify(pins);
   const storeKey = JSON.stringify(store);
   useEffect(() => {
-    if (!instance) return;
+    if (!instance || instance.map !== activeMap.current) return;
     const { L, map, layer } = instance;
     const currentPins: MapPin[] = JSON.parse(pinsKey);
     const currentStore: Store = JSON.parse(storeKey);

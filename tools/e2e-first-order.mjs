@@ -237,6 +237,8 @@ try {
   // ── Restaurant desk ────────────────────────────────────────────────────────────────────
   const deskContext = await browser.createBrowserContext();
   const desk = await deskContext.newPage();
+  const deskErrors = [];
+  desk.on('pageerror', (error) => deskErrors.push(error.message));
   await desk.setViewport({ width: 1440, height: 920, deviceScaleFactor: 1 });
   await desk.goto(`${DESK}/orders`, { waitUntil: 'networkidle2' });
   if (!desk.url().includes('/login')) throw new Error('Desk opened without signing in');
@@ -268,8 +270,14 @@ try {
 
   await desk.goto(`${DESK}/map?order=${number}`, { waitUntil: 'networkidle2' });
   await waitText(desk, 'Hyrja B, kati 2');
+  await desk.waitForSelector('.mapwrap.large .pin.on');
   await shot(desk, '13-desk-harta');
-  ok('Delivery map shows the pin, readable address and entrance note');
+  await desk.click('.mapwrap.large .leaflet-control-zoom-in');
+  await desk.click('nav[aria-label="Workspace"] a[href="/orders"]');
+  await desk.waitForSelector('.mapwrap.large', { hidden: true });
+  await sleep(300); // Allow Leaflet's zoom callback to run after navigating away.
+  if (deskErrors.length) throw new Error(`Desk browser errors: ${deskErrors.join('; ')}`);
+  ok('Delivery map shows the pin and address, and closes cleanly after zooming');
 
   // ── Back on the phone: the receipt follows the desk ────────────────────────────────────
   await waitText(guest, 'Po përgatitet', 30000);

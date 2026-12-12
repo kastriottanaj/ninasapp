@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ninas.catalog.models import RestaurantSettings
-from ninas.inbox.models import Thread
+from ninas.inbox.views import unread_conversations
 from ninas.orders import services
 from ninas.orders.models import ACTIVE_STATUSES, Fulfillment, Order, OrderStatus
 from ninas.orders.serializers import ErrorSerializer, pickup_payload
@@ -113,7 +113,7 @@ class SessionView(APIView):
 
 
 def _unread_conversations() -> int:
-    return Thread.objects.filter(unread_count__gt=0).count()
+    return unread_conversations()
 
 
 class OverviewView(APIView):

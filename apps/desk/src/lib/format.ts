@@ -8,6 +8,22 @@ export const money = (cents: number) => euro.format(cents / 100);
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Belgrade' });
 export const time = (iso: string) => clock.format(new Date(iso));
 
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Belgrade' });
+const dayKey = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Belgrade' });
+const sameDay = (a: Date, b: Date) => dayKey.format(a) === dayKey.format(b);
+
+/** Conversation lists: 12:43 today, 11 Dec before that. */
+export function when(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  return sameDay(d, now) ? clock.format(d) : day.format(d);
+}
+
+/** Message bubbles and evidence: 12:43 today, 11 Dec, 12:43 before that. */
+export function stamp(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  return sameDay(d, now) ? clock.format(d) : `${day.format(d)}, ${clock.format(d)}`;
+}
+
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   new: 'New',
   preparing: 'Preparing',

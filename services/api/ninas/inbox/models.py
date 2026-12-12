@@ -43,7 +43,11 @@ class Thread(models.Model):
 
     channel = models.CharField(max_length=12, choices=Channel.choices)
     external_user_id = models.CharField(max_length=128)
-    display_name = models.CharField(max_length=120, blank=True)
+    display_name = models.CharField(max_length=120, blank=True)  # from the provider profile, when it sends one
+    staff_label = models.CharField(max_length=120, blank=True)  # set by an admin, e.g. for Instagram users
+    # WhatsApp only: the sender's number as the provider reports it (digits). Used to *suggest*
+    # matching orders; linking still needs an admin action.
+    contact_phone = models.CharField(max_length=20, blank=True)
     # Only an explicit admin action (or a verified link) connects a conversation to an order.
     order = models.ForeignKey("orders.Order", null=True, blank=True, on_delete=models.SET_NULL)
     linked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
@@ -74,6 +78,8 @@ class Message(models.Model):
     received_at = models.DateTimeField(auto_now_add=True)
     delivery = models.ForeignKey(WebhookDelivery, null=True, blank=True, on_delete=models.SET_NULL)
     is_fixture = models.BooleanField(default=False)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)  # the guest unsent it: body is erased
 
     class Meta:
         ordering = ["sent_at", "id"]
@@ -92,4 +98,5 @@ class ChannelState(models.Model):
     last_event_at = models.DateTimeField(null=True, blank=True)  # signed, non-fixture, for Nina's account
     events_received = models.PositiveIntegerField(default=0)
     rejected_signatures = models.PositiveIntegerField(default=0)
+    last_rejected_at = models.DateTimeField(null=True, blank=True)
     foreign_account_events = models.PositiveIntegerField(default=0)

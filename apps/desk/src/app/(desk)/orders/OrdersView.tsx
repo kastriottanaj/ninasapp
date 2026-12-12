@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ApiError, api } from '@/lib/api';
 import { STATUS_LABEL, money, time } from '@/lib/format';
 import type { Deliveries, PickupPoint, StaffOrder } from '@/lib/types';
+import { useDebounced } from '@/lib/useDebounced';
 import { usePolling } from '@/lib/usePolling';
 
 const SCOPES = [
@@ -22,15 +23,6 @@ const SCOPES = [
   ['ready', 'Ready'],
   ['completed', 'Completed'],
 ] as const;
-
-function useDebounced<T>(value: T, ms: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return debounced;
-}
 
 export function OrdersView() {
   const params = useSearchParams();

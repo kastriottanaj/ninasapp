@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { api } from '@/lib/api';
+import { clearDemoReplies, sessionStore } from '@/lib/inbox';
 import type { Overview } from '@/lib/types';
 import { usePolling } from '@/lib/usePolling';
 
@@ -47,6 +48,7 @@ export function DeskShell({ children, adminName }: { children: React.ReactNode; 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const signOut = async () => {
+    clearDemoReplies(sessionStore());
     try {
       await api('staff/logout', { method: 'POST' });
     } finally {

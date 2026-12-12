@@ -30,6 +30,12 @@ exactly: cream background, forest active colour, bold label, count badge.
 | 2 | Clicking a status advances it locally | The server confirms each step. If another session changed the order first, the desk shows the newer state and says so (HTTP 409); nothing is overwritten | Two sessions must not silently overwrite each other |
 | 3 | Map image with drawn pins | Leaflet map with real coordinates. “Directions” uses the confirmed pin, never the admin’s location | Delivery accuracy |
 | 4 | One webhook URL `/webhooks/meta` for Instagram and WhatsApp | One URL per channel: `/webhooks/instagram`, `/webhooks/whatsapp`, `/webhooks/viber` | Each product has its own app secret, account scoping and payload shape. Separate routes keep verification exact |
+| 5 | Arta’s thread carries an “Order #1048” chip | No conversation is linked until an admin links it by order number. For WhatsApp, orders with the same phone number are offered as suggestions | The brief: never merge threads without a verified link or admin action |
+| 6 | Every guest has a name | Instagram guests show as “Instagram guest ···1234” until an admin renames them. The samples are pre-named. WhatsApp and Viber use the provider’s profile name | Instagram webhooks carry no name |
+| 7 | Besa’s WhatsApp thread ends with the restaurant’s reply “Faleminderit, Besa!” | WhatsApp threads show guest messages only | WhatsApp’s webhook reports delivery status for the restaurant’s replies, not their text. The inbox shows nothing it did not receive |
+| 8 | Demo replies saved in the page’s local storage | Saved in this browser tab only, cleared at sign-out, marked “Demo reply, not sent” | The brief keeps the composer in demo mode. A shared desk computer should not keep reply text |
+| 9 | Opening the inbox shows a thread; “Demo” for every channel | Nothing opens (or is marked read) by itself. Opening marks read only through the newest message on screen. Each channel shows Demo, Setup needed, Awaiting a message or Receiving, from server evidence | Truthful read and connection states |
+| 10 | Photos and other media inside bubbles | A label (“Photo”, “Location”…) and the caption, with a pointer to the original app for unsupported types | Media URLs expire and can carry personal data. Coordinates sent in chat are not stored |
 
 ## Engineering choices
 
@@ -43,7 +49,10 @@ exactly: cream background, forest active colour, bold label, count badge.
   accepted. A changed quote is refused with the new totals, and the guest accepts them explicitly
   (“Prano porosinë e rishikuar”). Prices, fee, address and pin are saved in one transaction.
 * **Polling.** The receipt polls every 10 s and Kreu every 20 s, only while the screen is visible
-  and the app is in the foreground. The desk polls orders every 5 s and the overview every 10 s,
-  pausing in hidden tabs. Polling never resets drafts, selection or scroll position.
+  and the app is in the foreground. The desk polls orders every 5 s, the inbox every 8 s and the
+  overview every 10 s, pausing in hidden tabs. Polling never resets drafts, selection or scroll
+  position.
+* **Webhooks.** Signed bodies are stored before they are applied, events are applied one by one,
+  and messages are unique per channel and provider ID. Details in `inbox.md`.
 * **Contract.** `packages/contract/openapi.yaml` is generated from Django and types for both apps
   are generated from it. A test fails when it is stale.

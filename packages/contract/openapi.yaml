@@ -140,6 +140,160 @@ paths:
               schema:
                 $ref: '#/components/schemas/Deliveries'
           description: ''
+  /api/v1/staff/inbox/channels:
+    get:
+      operationId: inboxChannels
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChannelStatus'
+          description: ''
+  /api/v1/staff/inbox/threads:
+    get:
+      operationId: inboxListThreads
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - instagram
+          - viber
+          - whatsapp
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: 1–200, default 100.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Guest name or message text.
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ThreadSummary'
+          description: ''
+  /api/v1/staff/inbox/threads/{id}:
+    get:
+      operationId: inboxGetThread
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+          description: ''
+    patch:
+      operationId: inboxLabelThread
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+          description: ''
+  /api/v1/staff/inbox/threads/{id}/link:
+    post:
+      operationId: inboxLinkOrder
+      description: Connect a conversation to an order (or disconnect it with null).
+        Admin action only; conversations are never linked or merged automatically.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkOrderRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+          description: ''
+        '404':
+          description: No response body
+  /api/v1/staff/inbox/threads/{id}/read:
+    post:
+      operationId: inboxMarkRead
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadSummary'
+          description: ''
   /api/v1/staff/login:
     post:
       operationId: staffLogin
@@ -341,6 +495,61 @@ components:
         * `pizza` - Pizza
         * `burger` - Burger
         * `wrap` - Wrap
+    ChannelEnum:
+      enum:
+      - instagram
+      - whatsapp
+      - viber
+      type: string
+      description: |-
+        * `instagram` - Instagram
+        * `whatsapp` - WhatsApp
+        * `viber` - Viber
+    ChannelStatus:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        webhook_path:
+          type: string
+        missing_settings:
+          type: array
+          items:
+            type: string
+        challenge_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_event_at:
+          type: string
+          format: date-time
+          nullable: true
+        events_received:
+          type: integer
+        rejected_signatures:
+          type: integer
+        last_rejected_at:
+          type: string
+          format: date-time
+          nullable: true
+        foreign_account_events:
+          type: integer
+      required:
+      - challenge_verified_at
+      - channel
+      - events_received
+      - foreign_account_events
+      - last_event_at
+      - last_rejected_at
+      - missing_settings
+      - name
+      - rejected_signatures
+      - state
+      - webhook_path
     CodeEnum:
       enum:
       - empty_cart
@@ -416,6 +625,14 @@ components:
       required:
       - lat
       - lng
+    DirectionEnum:
+      enum:
+      - in
+      - out
+      type: string
+      description: |-
+        * `in` - Inbound
+        * `out` - Outbound
     Error:
       type: object
       properties:
@@ -443,6 +660,63 @@ components:
       description: |-
         * `delivery` - Delivery
         * `pickup` - Pickup
+    InboxMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        direction:
+          $ref: '#/components/schemas/DirectionEnum'
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        body:
+          type: string
+          readOnly: true
+        attachment_types:
+          type: array
+          items:
+            type: string
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+        edited_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        deleted:
+          type: boolean
+          readOnly: true
+      required:
+      - attachment_types
+      - body
+      - deleted
+      - direction
+      - edited_at
+      - id
+      - kind
+      - sent_at
+    KindEnum:
+      enum:
+      - text
+      - attachment
+      - unsupported
+      type: string
+      description: |-
+        * `text` - Text
+        * `attachment` - Attachment
+        * `unsupported` - Unsupported
+    LinkOrderRequest:
+      type: object
+      properties:
+        order_number:
+          type: integer
+          minimum: 1
+          nullable: true
+      required:
+      - order_number
     LoginRequest:
       type: object
       properties:
@@ -463,6 +737,14 @@ components:
       required:
       - password
       - username
+    MarkReadRequest:
+      type: object
+      properties:
+        through:
+          type: integer
+          minimum: 1
+          description: Newest message id on the admin's screen. Messages that arrived
+            after it stay unread.
     MenuItem:
       type: object
       properties:
@@ -574,6 +856,12 @@ components:
       - in_kitchen
       - new_orders
       - unread_conversations
+    PatchedLabelRequest:
+      type: object
+      properties:
+        staff_label:
+          type: string
+          maxLength: 120
     PaymentMethodEnum:
       enum:
       - cash
@@ -971,6 +1259,125 @@ components:
       required:
       - code
       - order
+    StateEnum:
+      enum:
+      - demo
+      - setup_needed
+      - awaiting_first_message
+      - receiving
+      type: string
+      description: |-
+        * `demo` - demo
+        * `setup_needed` - setup_needed
+        * `awaiting_first_message` - awaiting_first_message
+        * `receiving` - receiving
+    ThreadDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        display_name:
+          type: string
+          readOnly: true
+        last_message_preview:
+          type: string
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        unread_count:
+          type: integer
+          readOnly: true
+        order_number:
+          type: integer
+          nullable: true
+          readOnly: true
+        is_fixture:
+          type: boolean
+          readOnly: true
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxMessage'
+          readOnly: true
+        linked_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        linked_by:
+          type: string
+          nullable: true
+          readOnly: true
+        suggested_order_numbers:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        provider_name:
+          type: string
+          readOnly: true
+        staff_label:
+          type: string
+          readOnly: true
+      required:
+      - channel
+      - display_name
+      - id
+      - is_fixture
+      - last_message_at
+      - last_message_preview
+      - linked_at
+      - linked_by
+      - messages
+      - order_number
+      - provider_name
+      - staff_label
+      - suggested_order_numbers
+      - unread_count
+    ThreadSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        channel:
+          $ref: '#/components/schemas/ChannelEnum'
+        display_name:
+          type: string
+          readOnly: true
+        last_message_preview:
+          type: string
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        unread_count:
+          type: integer
+          readOnly: true
+        order_number:
+          type: integer
+          nullable: true
+          readOnly: true
+        is_fixture:
+          type: boolean
+          readOnly: true
+      required:
+      - channel
+      - display_name
+      - id
+      - is_fixture
+      - last_message_at
+      - last_message_preview
+      - order_number
+      - unread_count
     TransitionRequest:
       type: object
       properties:

@@ -106,6 +106,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/inbox/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inboxChannels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/inbox/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inboxListThreads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/inbox/threads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inboxGetThread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["inboxLabelThread"];
+        trace?: never;
+    };
+    "/api/v1/staff/inbox/threads/{id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Connect a conversation to an order (or disconnect it with null). Admin action only; conversations are never linked or merged automatically. */
+        post: operations["inboxLinkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/inbox/threads/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inboxMarkRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/login": {
         parameters: {
             query?: never;
@@ -235,6 +316,29 @@ export interface components {
          */
         CategoryEnum: "pizza" | "burger" | "wrap";
         /**
+         * @description * `instagram` - Instagram
+         *     * `whatsapp` - WhatsApp
+         *     * `viber` - Viber
+         * @enum {string}
+         */
+        ChannelEnum: "instagram" | "whatsapp" | "viber";
+        ChannelStatus: {
+            channel: components["schemas"]["ChannelEnum"];
+            name: string;
+            state: components["schemas"]["StateEnum"];
+            webhook_path: string;
+            missing_settings: string[];
+            /** Format: date-time */
+            challenge_verified_at: string | null;
+            /** Format: date-time */
+            last_event_at: string | null;
+            events_received: number;
+            rejected_signatures: number;
+            /** Format: date-time */
+            last_rejected_at: string | null;
+            foreign_account_events: number;
+        };
+        /**
          * @description * `empty_cart` - empty_cart
          *     * `unknown_item` - unknown_item
          *     * `item_unavailable` - item_unavailable
@@ -266,6 +370,12 @@ export interface components {
             /** @default  */
             address_details: string;
         };
+        /**
+         * @description * `in` - Inbound
+         *     * `out` - Outbound
+         * @enum {string}
+         */
+        DirectionEnum: "in" | "out";
         Error: {
             code: string;
             detail?: string;
@@ -280,10 +390,36 @@ export interface components {
          * @enum {string}
          */
         FulfillmentEnum: "delivery" | "pickup";
+        InboxMessage: {
+            readonly id: number;
+            direction: components["schemas"]["DirectionEnum"];
+            kind: components["schemas"]["KindEnum"];
+            readonly body: string;
+            attachment_types: string[];
+            /** Format: date-time */
+            readonly sent_at: string;
+            /** Format: date-time */
+            readonly edited_at: string | null;
+            readonly deleted: boolean;
+        };
+        /**
+         * @description * `text` - Text
+         *     * `attachment` - Attachment
+         *     * `unsupported` - Unsupported
+         * @enum {string}
+         */
+        KindEnum: "text" | "attachment" | "unsupported";
+        LinkOrderRequest: {
+            order_number: number | null;
+        };
         LoginRequest: {
             username: string;
             password: string;
             otp?: string;
+        };
+        MarkReadRequest: {
+            /** @description Newest message id on the admin's screen. Messages that arrived after it stay unread. */
+            through?: number;
         };
         MenuItem: {
             readonly id: number;
@@ -327,6 +463,9 @@ export interface components {
             new_orders: number;
             in_kitchen: number;
             unread_conversations: number;
+        };
+        PatchedLabelRequest: {
+            staff_label?: string;
         };
         /**
          * @description * `cash` - Cash on delivery or pickup
@@ -465,6 +604,43 @@ export interface components {
         StaleOrder: {
             code: string;
             order: components["schemas"]["StaffOrder"];
+        };
+        /**
+         * @description * `demo` - demo
+         *     * `setup_needed` - setup_needed
+         *     * `awaiting_first_message` - awaiting_first_message
+         *     * `receiving` - receiving
+         * @enum {string}
+         */
+        StateEnum: "demo" | "setup_needed" | "awaiting_first_message" | "receiving";
+        ThreadDetail: {
+            readonly id: number;
+            channel: components["schemas"]["ChannelEnum"];
+            readonly display_name: string;
+            readonly last_message_preview: string;
+            /** Format: date-time */
+            readonly last_message_at: string | null;
+            readonly unread_count: number;
+            readonly order_number: number | null;
+            readonly is_fixture: boolean;
+            readonly messages: components["schemas"]["InboxMessage"][];
+            /** Format: date-time */
+            readonly linked_at: string | null;
+            readonly linked_by: string | null;
+            readonly suggested_order_numbers: number[];
+            readonly provider_name: string;
+            readonly staff_label: string;
+        };
+        ThreadSummary: {
+            readonly id: number;
+            channel: components["schemas"]["ChannelEnum"];
+            readonly display_name: string;
+            readonly last_message_preview: string;
+            /** Format: date-time */
+            readonly last_message_at: string | null;
+            readonly unread_count: number;
+            readonly order_number: number | null;
+            readonly is_fixture: boolean;
         };
         TransitionRequest: {
             to_status: components["schemas"]["OrderStatusEnum"];
@@ -639,6 +815,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Deliveries"];
+                };
+            };
+        };
+    };
+    inboxChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelStatus"][];
+                };
+            };
+        };
+    };
+    inboxListThreads: {
+        parameters: {
+            query?: {
+                channel?: "instagram" | "viber" | "whatsapp";
+                /** @description 1–200, default 100. */
+                limit?: number;
+                /** @description Guest name or message text. */
+                q?: string;
+                unread?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadSummary"][];
+                };
+            };
+        };
+    };
+    inboxGetThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadDetail"];
+                };
+            };
+        };
+    };
+    inboxLabelThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLabelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadDetail"];
+                };
+            };
+        };
+    };
+    inboxLinkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkOrderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadDetail"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inboxMarkRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MarkReadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadSummary"];
                 };
             };
         };

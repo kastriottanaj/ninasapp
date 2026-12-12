@@ -158,6 +158,29 @@ select { appearance: none; background: var(--card); border: 1px solid #cfd6c9; b
 .banner { background: #fbeee7; border: 1px solid #efc8b6; color: #7a2f17; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
 .titleactions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+/* Inbox */
+.compose { display: flex; gap: 9px; align-items: center; padding: 13px 17px; }
+.compose input { flex: 1; min-width: 0; border-radius: 8px; background: white; border: 1px solid #cdd6c8; padding: 9px 12px; font-size: 14px; min-height: 40px; }
+.compose .primary { min-height: 40px; }
+.threadhead { flex-wrap: wrap; align-items: flex-start; }
+.threadactions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.linkform { display: flex; align-items: center; gap: 6px; }
+.linkform input, .labelform input { border: 1px solid #cdd6c8; border-radius: 8px; padding: 6px 10px; font-size: 14px; min-height: 35px; background: white; }
+.linkform input { width: 96px; }
+.labelform { display: flex; align-items: center; gap: 8px; padding: 0 22px 14px; }
+.labelform input { flex: 1; min-width: 0; }
+.inlinebtn { color: var(--green); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; }
+.suggest { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 22px 14px; font-size: 13px; color: var(--muted); }
+.bubble .attach { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #51614d; margin-bottom: 3px; font-style: normal; }
+.bubble.demo { border-style: dashed; border-color: #b9c9a3; background: #eef3e3; }
+.chatlog:focus-visible { outline-offset: -3px; }
+.state-demo { background: #f3f5ed; }
+.state-setup_needed { background: #fae8c9; border-color: #efd3a5; color: #7a4a1c; }
+.state-awaiting_first_message { background: #e6e5f2; border-color: #d3d1e8; color: #4f476f; }
+.state-receiving { background: #dceac6; border-color: #c6dba6; color: #2d4f2a; }
+.evidence { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.missing code { display: inline-block; background: #f3f5ed; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin: 2px 4px 0 0; }
+
 /* Map pins (Leaflet divIcons styled like the reference) */
 .pin { position: relative; display: grid; place-items: center; min-width: 40px; height: 30px; padding: 0 7px; color: #fff; background: #46664e; border: 2px solid #fff; border-radius: 15px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 3px #25403155; cursor: pointer; }
 .pin:after { content: ''; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #46664e; }
@@ -201,8 +224,11 @@ select { appearance: none; background: var(--card); border: 1px solid #cfd6c9; b
   .panelhead h2, .sectiontitle { font-size: 24px; } .tools { padding-inline: 11px; } .tablehead { font-size: 10px; }
   .fulfil .ic { display: none; } .inboxlayout { gap: 11px; } .mapwrap.large { height: 340px; }
   .chatlog { min-height: 160px; } .mapwrap.small { height: 180px; } .kicker { font-size: 10px; }
+  .labelform, .suggest { padding-inline: 16px; } .compose { padding: 11px 12px; }
   .titleline h1 { font-size: 40px; }
 }
+@media (max-width: 520px) { .brand-sub { display: none; } }
+@media (max-width: 430px) { .navbtn .ic { display: none; } }
 @media (max-width: 360px) {
   .order, .tablehead { grid-template-columns: minmax(81px, 1fr) 64px 72px 45px; }
   .mode { font-size: 10px; } .navbtn { font-size: 12px; } .orderstrong { font-size: 13px; } .customer { font-size: 12px; } .brand-sub { display: none; }

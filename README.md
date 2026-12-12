@@ -37,6 +37,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env                      # then put a long random value in DJANGO_SECRET_KEY
 python manage.py migrate
 python manage.py seed_demo                # demo menu, Qendër/Periferi zones, pickup placeholder (dev only)
+python manage.py load_inbox_fixtures      # five sample conversations for the desk inbox (dev only)
 
 # First desk admin. There is no public sign-up. The password is read from an env var, never typed into argv.
 read -s NINAS_ADMIN_PASSWORD && export NINAS_ADMIN_PASSWORD
@@ -88,13 +89,15 @@ cd apps/mobile && npx expo start
 ## 4. Tests
 
 ```bash
-cd services/api && . .venv/bin/activate && python -m pytest       # pricing, orders, access control, contract
+cd services/api && . .venv/bin/activate && python -m pytest       # pricing, orders, inbox webhooks, access control, contract
 cd apps/mobile && npm test && npx tsc --noEmit && npx expo lint      # money, search, phone, map, cart, retries
 cd apps/desk && npm test && npm run typecheck && npm run lint
 node scripts/gen-contract.mjs --check && node scripts/pin-versions.mjs --check
 
 # End-to-end first order against the three running servers (+ `npx expo start --web` on :8081):
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e
+# End-to-end inbox against the API and desk (resets the sample conversations first):
+cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:inbox
 ```
 
 `npm run e2e` drives Chrome through 19 checks:
@@ -105,6 +108,11 @@ cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e
 4. The cart survives a restart.
 5. The first order’s answer is lost to a simulated timeout. The retry finds the saved order, and the database holds exactly one record.
 6. The desk accepts the order, and the receipt follows.
+
+`npm run e2e:inbox` drives Chrome through 11 checks. It covers one time-ordered list across the
+three channels, the channel filter and search, read state, and the demo reply box (nothing
+reaches the server). It also checks that drafts survive polling, that linking an order is an
+admin action, and that the Channels dialog states are truthful. See [docs/inbox.md](docs/inbox.md).
 
 ## 5. Environments and configuration
 
@@ -139,4 +147,6 @@ Keychain / Android Keystore. The server stores only the token’s SHA-256 hash, 
 exactly one receipt; an order number on its own grants nothing. Prices, fees and zones are computed
 on the server in integer cents. Log lines redact phone numbers, long tokens and coordinates.
 Private API responses are `no-store`. Location is requested in the foreground only, and only after
-the guest taps “Përdor lokacionin tim”.
+the guest taps “Përdor lokacionin tim”. The inbox only receives: webhooks are accepted only with a
+valid provider signature, message text never reaches the logs, and raw webhook bodies are deleted
+after 30 days ([docs/inbox.md](docs/inbox.md)).

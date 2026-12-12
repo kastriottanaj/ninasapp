@@ -2,11 +2,13 @@
   "name": "ninas-tools",
   "private": true,
   "type": "module",
-  "description": "Repository tooling: brand asset generation and the end-to-end checks for the first order and the inbox (uses the locally installed Google Chrome).",
+  "description": "Repository tooling: brand and store asset generation, the browser end-to-end checks for the first order and the inbox (local Google Chrome), and the native order check on the iOS simulator.",
   "scripts": {
     "brand-assets": "node make-brand-assets.mjs",
+    "store-assets": "node make-store-assets.mjs",
     "e2e": "node e2e-first-order.mjs",
-    "e2e:inbox": "node e2e-inbox.mjs"
+    "e2e:inbox": "node e2e-inbox.mjs",
+    "e2e:ios": "node ios-sim-order.mjs"
   },
   "dependencies": {
     "puppeteer-core": "24.43.1"

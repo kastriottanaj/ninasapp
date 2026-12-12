@@ -31,6 +31,22 @@ const LOCATION_PURPOSE =
 // Development and preview builds may talk to an API on the local network over plain HTTP.
 const allowLocalHttp = variant !== 'production';
 
+// Preview and production builds carry a fixed API address (EAS environment variable or shell),
+// and production must use HTTPS and a licensed map tile provider. Fail the build, not the guest.
+if (variant !== 'development') {
+  const api = process.env.EXPO_PUBLIC_API_URL ?? '';
+  if (!/^https?:\/\/\S+$/.test(api)) {
+    throw new Error(`APP_VARIANT=${variant} needs EXPO_PUBLIC_API_URL (see docs/builds.md).`);
+  }
+  if (variant === 'production' && !api.startsWith('https://')) {
+    throw new Error('Production builds need an https:// EXPO_PUBLIC_API_URL.');
+  }
+  const tiles = process.env.EXPO_PUBLIC_MAP_TILE_URL ?? '';
+  if (variant === 'production' && (!tiles.startsWith('https://') || tiles.includes('tile.openstreetmap.org'))) {
+    throw new Error('Production builds need EXPO_PUBLIC_MAP_TILE_URL from a tile provider with a usage agreement.');
+  }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const v = VARIANTS[variant];
   return {
@@ -65,6 +81,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePreciseLocation', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
           { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePhysicalAddress', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
           { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePurchaseHistory', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
+          // The optional note to the restaurant.
+          { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherUserContent', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
         ],
         // Required-reason APIs used by React Native and the Expo modules in this app.
         NSPrivacyAccessedAPITypes: [
@@ -89,6 +107,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.FOREGROUND_SERVICE_LOCATION',
         'android.permission.RECORD_AUDIO',
         'android.permission.SYSTEM_ALERT_WINDOW',
+        // The app never reads or writes shared storage.
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
       ],
       predictiveBackGestureEnabled: false,
       allowBackup: false, // guest receipt tokens stay on this device
@@ -96,6 +117,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     web: { output: 'single', favicon: './assets/brand/favicon.png', bundler: 'metro' },
     plugins: [
       'expo-router',
+      // The development launcher runs in debug builds only. Its exp+ninas link (the QR code from
+      // `npx expo start`) belongs to Nina’s Dev alone, so it never opens the preview or store app.
+      ['expo-dev-client', { addGeneratedScheme: variant === 'development' }],
       [
         'expo-splash-screen',
         { backgroundColor: FOREST, image: './assets/brand/splash-wordmark.png', imageWidth: 220, resizeMode: 'contain' },

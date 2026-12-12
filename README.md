@@ -7,15 +7,28 @@
 | `services/api` | Menu, quotes, guest orders, staff API, messaging webhooks | Django 6, DRF, PostgreSQL 16 |
 | `packages/contract` | `openapi.yaml` (generated from the API) and `tokens.json` (shared colours/radii) | — |
 | `design` | The two interactive prototypes and source images (visual reference) | — |
-| `docs` | Decisions, owner checklist, screenshots | — |
-| `tools` | End-to-end check and brand-asset generator (uses local Google Chrome) | puppeteer-core |
+| `docs` | Decisions, owner checklist, inbox guide, builds and store handoff, screenshots | — |
+| `tools` | End-to-end checks (Chrome and the iOS simulator), brand and store asset generators | puppeteer-core |
 
-Status: **first end-to-end order works.** A guest orders Pizza Nina’s and Nina’s Burger with a
-manual pin: 7,50 € + 1,50 € = 9,00 €, no account. The desk shows the order and pin and accepts it,
-and the guest’s receipt changes to “Po përgatitet”.
-Screenshots of that run are in [`docs/screenshots`](docs/screenshots). Design departures are in
-[`docs/decisions.md`](docs/decisions.md). Inputs still needed from Nina’s are listed in
-[`docs/owner-checklist.md`](docs/owner-checklist.md).
+Status:
+
+* **The first end-to-end order works,** in the browser build and in the native iOS app on the
+  simulator. A guest orders Pizza Nina’s and Nina’s Burger and sets a delivery pin: 7,50 € +
+  1,50 € = 9,00 €, no account. The desk shows the order and pin and accepts it, and the guest’s
+  receipt changes to “Po përgatitet”.
+* **The unified inbox works with sample conversations.** It shows Instagram, WhatsApp and Viber
+  in one list. Signed webhooks are in place; connecting the real accounts needs the owner’s
+  approval.
+* **Builds are configured; nothing is published.** Development, preview and production builds
+  are set up for both platforms. The iOS simulator builds run here. Store and phone builds wait
+  for the owner’s accounts. See [`docs/builds.md`](docs/builds.md).
+
+More documents:
+
+* Screenshots: [`docs/screenshots`](docs/screenshots).
+* Design departures: [`docs/decisions.md`](docs/decisions.md).
+* Store copy, privacy answers and iPhone screenshots: [`docs/store`](docs/store).
+* Inputs still needed from Nina’s: [`docs/owner-checklist.md`](docs/owner-checklist.md).
 
 ---
 
@@ -23,7 +36,8 @@ Screenshots of that run are in [`docs/screenshots`](docs/screenshots). Design de
 
 * macOS or Linux, **Node 24** (npm 11), **Python 3.12**, **PostgreSQL 16** running locally.
 * iPhone simulator: Xcode with an iOS simulator and CocoaPods.
-* Android emulator: Android Studio (SDK + an emulator) and JDK 17.
+* Android emulator or phone: Android Studio (SDK + an emulator) and JDK 17. Accept the Android
+  SDK licence yourself.
 * Google Chrome, only for `tools/` (end-to-end check, asset generation).
 
 ## 2. First-time setup
@@ -65,10 +79,19 @@ cd apps/desk && npm run dev
 cd apps/mobile && npx expo start
 ```
 
+To use the desk from another computer on the same Wi-Fi, open `http://<this-computer’s-IP>:3000`.
+First add that address to the API’s trusted origins in `services/api/.env`, then restart the
+API. Otherwise sign-in is refused (CSRF origin check):
+
+```bash
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.20:3000
+```
+
 ### Customer app on a simulator or emulator
 
 * **iPhone simulator:** `cd apps/mobile && npx expo run:ios`. This builds the development app
   “Nina’s Dev” and installs it on the booted simulator. It reaches the API at `localhost:8000`.
+  The first build takes 15–20 minutes.
 * **Android emulator:** `cd apps/mobile && npx expo run:android`. The emulator reaches the
   laptop’s API at `10.0.2.2:8000` automatically.
 * **Browser (automated tests only):** `npx expo start --web` serves it at http://localhost:8081.
@@ -78,12 +101,15 @@ cd apps/mobile && npx expo start
 
 1. Connect the phone and the laptop to the **same Wi-Fi**. Start the API with `0.0.0.0:8000`.
    macOS may ask whether Python may accept incoming connections: allow it.
-2. Install the development app once. Use `npx expo run:ios --device` (cable, signed with your own
-   Apple developer team) or `npx expo run:android --device` (USB debugging on). Alternatively,
-   install a preview build (see `docs/builds.md` once the build milestone lands).
-3. Run `npx expo start` and open the project from the development app. The app finds the API at
-   the laptop’s LAN address automatically. To point it elsewhere, set
-   `EXPO_PUBLIC_API_URL=http://192.168.1.20:8000` before `npx expo start`.
+2. Install the development app once:
+   * iPhone, over a cable: `npx expo run:ios --device`. It is signed with your own Apple team.
+   * Android, with USB debugging on: `npx expo run:android --device`.
+   * Testers instead install a preview build: an APK, an ad hoc iPhone build or TestFlight.
+     [`docs/builds.md`](docs/builds.md) has the commands and each tester’s installation steps.
+3. Run `npx expo start`, then scan its QR code with the phone’s camera, or pick the server in
+   the development app. The app finds the API at the laptop’s LAN address automatically. To
+   point it elsewhere, set `EXPO_PUBLIC_API_URL=http://192.168.1.20:8000` before
+   `npx expo start`.
 4. If the API is not reachable, the cart is kept and the app says the order is not sent yet.
 
 ## 4. Tests
@@ -98,6 +124,8 @@ node scripts/gen-contract.mjs --check && node scripts/pin-versions.mjs --check
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e
 # End-to-end inbox against the API and desk (resets the sample conversations first):
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:inbox
+# Native first order in the iOS app (Nina’s Dev on a booted simulator, plus API, desk and Metro):
+cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:ios
 ```
 
 `npm run e2e` drives Chrome through 19 checks:
@@ -113,6 +141,11 @@ cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:inbox
 three channels, the channel filter and search, read state, and the demo reply box (nothing
 reaches the server). It also checks that drafts survive polling, that linking an order is an
 admin action, and that the Channels dialog states are truthful. See [docs/inbox.md](docs/inbox.md).
+
+`npm run e2e:ios` places the same 9,00 € order in the native iOS app, in 11 checks. Location
+access is allowed and the simulator supplies the GPS fix. The admin accepts the order, and the
+check confirms the receipt follows and survives a restart. See
+[docs/builds.md](docs/builds.md).
 
 ## 5. Environments and configuration
 
@@ -150,3 +183,11 @@ Private API responses are `no-store`. Location is requested in the foreground on
 the guest taps “Përdor lokacionin tim”. The inbox only receives: webhooks are accepted only with a
 valid provider signature, message text never reaches the logs, and raw webhook bodies are deleted
 after 30 days ([docs/inbox.md](docs/inbox.md)).
+
+On a server, run two clean-up commands once a day:
+
+* `python manage.py purge_guest_data` erases the name, phone number, note, address and pin from
+  orders older than 90 days, and keeps the totals. Change the period with `--days`.
+* `python manage.py purge_webhook_deliveries` deletes raw webhook bodies after 30 days.
+
+The store privacy answers are in [docs/store/privacy.md](docs/store/privacy.md).

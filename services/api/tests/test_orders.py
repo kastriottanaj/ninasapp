@@ -156,3 +156,31 @@ def test_personal_data_and_tokens_stay_out_of_logs(seeded, guest, caplog):
     text = caplog.text
     for secret in ("Unique Guestname", "987 654", "38344987654", token, "42.6583"):
         assert secret not in text
+
+
+def test_retention_erases_old_guest_details_but_keeps_totals(seeded, guest):
+    from datetime import timedelta
+
+    from django.core.management import call_command
+    from django.utils import timezone
+
+    from ninas.orders.models import Order, Quote
+
+    q = quote(guest, two_dishes(seeded))
+    response, token, _ = submit(guest, q["id"])
+    number = response.json()["number"]
+    fresh_q = quote(guest, two_dishes(seeded))
+    fresh, _, _ = submit(guest, fresh_q["id"], phone="044 999 888")
+    Order.objects.filter(number=number).update(created_at=timezone.now() - timedelta(days=91))
+    Quote.objects.filter(pk=q["id"]).update(expires_at=timezone.now() - timedelta(days=2))
+
+    call_command("purge_guest_data", "--days", "90", stdout=__import__("io").StringIO())
+
+    old = Order.objects.get(number=number)
+    assert (old.customer_name, old.customer_phone, old.note, old.address_line, old.lat, old.lng) == ("—", "", "", "", None, None)
+    assert old.total_cents == 900 and old.lines.count() == 2 and old.personal_data_erased_at is not None
+    kept = Order.objects.get(number=fresh.json()["number"])
+    assert kept.customer_phone == "+38344999888" and kept.lat is not None
+    assert not Quote.objects.filter(pk=q["id"]).exists() and Quote.objects.filter(pk=fresh_q["id"]).exists()
+    receipt = guest.get("/api/v1/receipt", HTTP_X_GUEST_TOKEN=token)
+    assert receipt.status_code == 200 and "Garibaldi" not in receipt.content.decode()

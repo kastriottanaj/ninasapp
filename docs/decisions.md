@@ -56,3 +56,12 @@ exactly: cream background, forest active colour, bold label, count badge.
   and messages are unique per channel and provider ID. Details in `inbox.md`.
 * **Contract.** `packages/contract/openapi.yaml` is generated from Django and types for both apps
   are generated from it. A test fails when it is stale.
+* **Builds.** One `app.config.ts` produces three apps that install side by side: Nina’s Dev,
+  Nina’s Preview and Nina’s. A preview or production build stops when its API address is
+  missing. A production build also stops on plain HTTP or on OpenStreetMap’s public tiles. EAS
+  keeps the build numbers. The development launcher (`expo-dev-client`) exists only in debug
+  builds. Details are in `builds.md`.
+* **Native check.** No UI-automation tool is installed on this Mac. `tools/ios-sim-order.mjs`
+  therefore drives the development build through Metro’s debugger connection, by accessibility
+  label, and calls the same handlers a tap reaches. Everything else in that run is the native
+  app.

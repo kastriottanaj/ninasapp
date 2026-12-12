@@ -16,11 +16,29 @@ owner before a public release. Nothing here has been bought, registered or submi
 ## Accounts and identifiers
 
 - [ ] **Bundle ID / application ID.** Currently provisional: `com.ninas.customer`, plus `.dev` and `.preview`. These cannot change after the first store release.
-- [ ] **Apple Developer Program membership.** Paid. Needed for TestFlight and the App Store.
-- [ ] **Google Play developer account.** Paid. Needed for internal testing and the Play Store.
-- [ ] **Expo account.** Needed if builds run on EAS instead of a local Mac or Android toolchain.
+- [ ] **Apple Developer Program membership.** Paid every year. Needed for an ad hoc iPhone build, TestFlight and the App Store. An organisation enrolment needs a D-U-N-S number, and its legal name is shown as the seller.
+- [ ] **Google Play developer account.** US$25, once. Needed for internal testing and the Play Store.
+  - A personal account created after 13 November 2023 must run a closed test with at least 12 testers for 14 days before it can publish.
+  - Choose personal or organisation before creating it.
+- [ ] **Expo account.** Preferably an organisation owned by Nina’s. It holds the EAS project, the build-time addresses and, if chosen, the signing keys. EAS Build and `eas submit` need it.
+- [ ] **Signing ownership.** Either EAS manages the keys in Nina’s Expo account, or Nina’s holds them. See [builds.md](builds.md) § 4.
 - [ ] **Map tiles.** A tile provider with a usage agreement for production. OpenStreetMap’s public tile servers are for development only. Set `EXPO_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_TILE_URL`.
-- [ ] **Hosting.** API and desk hosting with HTTPS, a managed PostgreSQL database and backups.
+- [ ] **Hosting.** API and desk hosting with HTTPS, a managed PostgreSQL database and backups. The production API address goes into the app at build time (`EXPO_PUBLIC_API_URL`).
+
+## Store listings
+
+- [ ] **Privacy policy URL and support URL** on Nina’s own website. The draft text is in
+  [store/privacy.md](store/privacy.md), and the listing copy is in [store/listing.md](store/listing.md).
+- [ ] **Public contact email** for the Google Play listing.
+- [ ] **Availability.** Confirm Kosovo, and any other countries, in both consoles.
+- [ ] **Screenshots.** Approve the iPhone screenshots in `store/screenshots/ios`. Android
+  screenshots are still to be taken on an Android build.
+- [ ] **Guest data retention.** `purge_guest_data` erases names, phone numbers, notes,
+  addresses and pins from orders older than 90 days, and keeps totals for the books. Confirm the
+  period, and run the command daily on the server.
+- [ ] **Testers.** Email addresses for TestFlight and Google Play internal testing. For an ad hoc
+  iPhone build before TestFlight, each tester registers their iPhone with the link from
+  `eas device:create`.
 
 ## Messaging (unified inbox)
 
@@ -32,4 +50,5 @@ owner before a public release. Nothing here has been bought, registered or submi
 ## Approvals we will ask for explicitly
 
 Spending money, changing production messaging routes, and submitting a public release each need
-the owner’s explicit yes, every time.
+the owner’s explicit yes, every time. Uploading a build to TestFlight or to Google Play testing
+also waits for that yes.

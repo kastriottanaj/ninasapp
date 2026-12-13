@@ -1,7 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
-import { openPublicPage, publicPageUrl } from '@/lib/pages';
+import { callRestaurant, openPublicPage, publicPageUrl } from '@/lib/pages';
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 
@@ -31,5 +31,13 @@ describe('public pages (privacy policy and support)', () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await openPublicPage('support');
     expect(openURL).toHaveBeenCalledWith('https://api.example.com/support/');
+  });
+});
+
+describe('calling the restaurant', () => {
+  it('opens the phone app with the number', () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    callRestaurant('+38348111011');
+    expect(openURL).toHaveBeenCalledWith('tel:+38348111011');
   });
 });

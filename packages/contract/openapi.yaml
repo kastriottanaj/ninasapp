@@ -1420,8 +1420,21 @@ components:
           allOf:
           - $ref: '#/components/schemas/PickupPoint'
           readOnly: true
+        phone:
+          type: string
+          nullable: true
+          readOnly: true
+          description: The restaurant's phone for guests, e.g. +383 44 123 456, or
+            null.
+        phone_e164:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'The same number for a tel: link, e.g. +38344123456, or null.'
       required:
       - accepting_orders
+      - phone
+      - phone_e164
       - pickup
     Session:
       type: object

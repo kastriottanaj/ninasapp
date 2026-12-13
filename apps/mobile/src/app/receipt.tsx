@@ -5,13 +5,14 @@ import { AccessibilityInfo, ActivityIndicator, ScrollView, StyleSheet, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getReceipt } from '@/api/client';
+import { useMenu } from '@/api/queries';
 import type { OrderStatus } from '@/api/types';
 import { Icon } from '@/components/Icon';
 import { StickyFooter } from '@/components/StickyFooter';
 import { Button, Notice, T, TextLink, Wordmark } from '@/components/ui';
 import { sq } from '@/i18n/sq';
 import { euro } from '@/lib/money';
-import { openPublicPage } from '@/lib/pages';
+import { callRestaurant, openPublicPage } from '@/lib/pages';
 import { statusSentence } from '@/lib/status';
 import { findReceipt } from '@/state/receipts';
 import { c, font, gutter, radius } from '@/theme';
@@ -27,6 +28,9 @@ export default function ReceiptScreen() {
 
   // The private token was stored when the API accepted the order; the number alone reads nothing.
   const stored = useQuery({ queryKey: ['receipt-token', number], queryFn: () => findReceipt(number), enabled: Number.isFinite(number) });
+  const restaurant = useMenu().data?.restaurant;
+  const phone = restaurant?.phone;
+  const phoneE164 = restaurant?.phone_e164;
   const token = stored.data?.token;
   const receipt = useQuery({
     queryKey: ['receipt', number],
@@ -122,7 +126,10 @@ export default function ReceiptScreen() {
                 <T style={styles.serif}>{sq.receipt.payment}</T>
               </View>
             </View>
-            <TextLink label={sq.receipt.help} accessibilityHint={sq.info.opensPage} onPress={() => openPublicPage('support')} style={styles.help} />
+            {phone && phoneE164 ? (
+              <TextLink label={sq.info.call(phone)} accessibilityHint={sq.info.callHint} onPress={() => callRestaurant(phoneE164)} style={styles.help} />
+            ) : null}
+            <TextLink label={sq.receipt.help} accessibilityHint={sq.info.opensPage} onPress={() => openPublicPage('support')} style={styles.helpNext} />
           </>
         ) : null}
       </ScrollView>
@@ -153,6 +160,7 @@ function Steps({ status }: { status: OrderStatus }) {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: gutter, paddingTop: 24, paddingBottom: 24 },
   help: { alignSelf: 'center', marginTop: 10 },
+  helpNext: { alignSelf: 'center' },
   thanks: { fontFamily: font.serif, fontSize: 42, lineHeight: 50, textAlign: 'center', color: c.ink, marginTop: 18 },
   number: { textAlign: 'center', color: c.muted, marginTop: 4, fontFamily: font.semibold },
   status: { backgroundColor: c.sage, borderRadius: radius.card, padding: 14, marginTop: 18, gap: 12 },

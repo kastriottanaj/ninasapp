@@ -1,3 +1,4 @@
+import phonenumbers
 from rest_framework import serializers
 
 from ninas.catalog.models import MenuCategory, MenuItem, RestaurantSettings
@@ -41,14 +42,33 @@ class PickupPointSerializer(serializers.Serializer):
 
 class RestaurantPublicSerializer(serializers.ModelSerializer):
     pickup = serializers.SerializerMethodField()
+    phone = serializers.SerializerMethodField(help_text="The restaurant's phone for guests, e.g. +383 44 123 456, or null.")
+    phone_e164 = serializers.SerializerMethodField(help_text="The same number for a tel: link, e.g. +38344123456, or null.")
 
     class Meta:
         model = RestaurantSettings
-        fields = ["accepting_orders", "pickup"]
+        fields = ["accepting_orders", "pickup", "phone", "phone_e164"]
         read_only_fields = fields
 
     def get_pickup(self, obj) -> PickupPointSerializer:
         return pickup_payload(obj)
+
+    def get_phone(self, obj) -> str | None:
+        parsed = _restaurant_phone(obj)
+        return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL) if parsed else None
+
+    def get_phone_e164(self, obj) -> str | None:
+        parsed = _restaurant_phone(obj)
+        return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164) if parsed else None
+
+
+def _restaurant_phone(obj):
+    """The contact phone as entered in Restaurant settings, if it is a valid number."""
+    try:
+        parsed = phonenumbers.parse(obj.contact_phone or "", "XK")
+    except phonenumbers.NumberParseException:
+        return None
+    return parsed if phonenumbers.is_valid_number(parsed) else None
 
 
 def pickup_payload(settings_obj: RestaurantSettings) -> dict:

@@ -141,3 +141,25 @@ def test_privacy_page_covers_messages_and_support_page_has_deletion_instructions
     assert "remove location coordinates" in privacy
     support = Client().get("/support/").content.decode()
     assert 'id="data-deletion"' in support and 'id="fshirja"' in support  # Meta's "data deletion instructions URL"
+
+
+def test_the_menu_gives_guests_the_restaurant_phone_and_address(seeded):
+    from ninas.catalog.models import RestaurantSettings as R
+
+    R.objects.filter(pk=1).update(contact_phone="+383/48-111-011", pickup_address="Rr. Hasan Prishtina, Obiliq (Kastriot)")
+    restaurant = Client().get("/api/v1/menu").json()["restaurant"]
+    assert restaurant["phone"] == "+383 48 111 011" and restaurant["phone_e164"] == "+38348111011"
+    assert restaurant["pickup"]["address"] == "Rr. Hasan Prishtina, Obiliq (Kastriot)"
+    R.objects.filter(pk=1).update(contact_phone="")
+    restaurant = Client().get("/api/v1/menu").json()["restaurant"]
+    assert restaurant["phone"] is None and restaurant["phone_e164"] is None
+
+
+def test_seed_demo_keeps_details_the_restaurant_entered(db):
+    from ninas.catalog.models import RestaurantSettings as R
+
+    R.objects.create(pk=1, contact_phone="+383 48 111 011", pickup_address="Rr. Hasan Prishtina, Obiliq (Kastriot)")
+    call_command("seed_demo", verbosity=0)
+    r = R.objects.get(pk=1)
+    assert (r.contact_phone, r.pickup_address) == ("+383 48 111 011", "Rr. Hasan Prishtina, Obiliq (Kastriot)")
+    assert r.contact_email == "info@example.com"  # blanks still get the demo values

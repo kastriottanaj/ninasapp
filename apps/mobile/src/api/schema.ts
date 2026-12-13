@@ -681,6 +681,10 @@ export interface components {
         RestaurantPublic: {
             readonly accepting_orders: boolean;
             readonly pickup: components["schemas"]["PickupPoint"];
+            /** @description The restaurant's phone for guests, e.g. +383 44 123 456, or null. */
+            readonly phone: string | null;
+            /** @description The same number for a tel: link, e.g. +38344123456, or null. */
+            readonly phone_e164: string | null;
         };
         Session: {
             username: string;

@@ -129,6 +129,8 @@ export const sq = {
     privacy: 'Politika e privatësisë',
     support: 'Ndihmë dhe kontakt',
     opensPage: 'Hap faqen në shfletues',
+    call: (phone: string) => `Thirr ${phone}`,
+    callHint: 'Hap telefonin për ta thirrur restorantin',
     version: (v: string) => `Versioni ${v}`,
   },
   common: { back: 'Kthehu', retry: 'Provo përsëri', close: 'Mbyll' },

@@ -30,7 +30,11 @@ class Command(BaseCommand):
             DeliveryZone.objects.update_or_create(
                 name=name, defaults=dict(fee_cents=fee, polygon=polygon, priority=priority, is_active=True)
             )
-        RestaurantSettings.objects.update_or_create(
-            pk=1, defaults={**demo_seed.PICKUP, **demo_seed.CONTACT, "accepting_orders": True}
-        )
+        # Fill only what is still blank: details the restaurant entered (address, phone…) stay.
+        restaurant = RestaurantSettings.load()
+        for field, value in {**demo_seed.PICKUP, **demo_seed.CONTACT}.items():
+            if getattr(restaurant, field) in (None, ""):
+                setattr(restaurant, field, value)
+        restaurant.accepting_orders = True
+        restaurant.save()
         self.stdout.write(self.style.SUCCESS("Demo menu, zones, pickup placeholder and contact details loaded."))

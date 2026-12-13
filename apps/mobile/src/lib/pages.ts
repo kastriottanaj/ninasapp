@@ -15,6 +15,11 @@ export function publicPageUrl(page: PublicPage, base: string = apiBaseUrl()): st
   return `${base.replace(/\/$/, '')}/${page}/`;
 }
 
+/** Opens the phone app, ready to call the restaurant (number in E.164, e.g. +38348111011). */
+export function callRestaurant(e164: string): void {
+  Linking.openURL(`tel:${e164}`).catch(() => undefined);
+}
+
 /** Opens the page in the in-app browser (Safari on iOS, Custom Tabs on Android), else the system browser. */
 export async function openPublicPage(page: PublicPage): Promise<void> {
   const url = publicPageUrl(page);

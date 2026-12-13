@@ -3,11 +3,9 @@ from django.contrib import admin
 from django.urls import include, path
 
 from ninas.catalog import views as pages
+from ninas.desk.admin import DeskAdminSite, DeskOTPAdminSite
 
-if settings.NINAS["REQUIRE_ADMIN_MFA"]:
-    from django_otp.admin import OTPAdminSite
-
-    admin.site.__class__ = OTPAdminSite
+admin.site.__class__ = DeskOTPAdminSite if settings.NINAS["REQUIRE_ADMIN_MFA"] else DeskAdminSite
 
 urlpatterns = [
     # Public pages for the store listings and the app (privacy policy and support URL).

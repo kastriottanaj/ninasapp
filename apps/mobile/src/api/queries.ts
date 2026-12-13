@@ -16,9 +16,8 @@ export function useAppStateFocus() {
   }, []);
 }
 
-export function useMenu() {
-  // The API lets caches keep the menu 30 s; with 30 s here a change on the desk reaches an open app within a minute.
-  return useQuery({ queryKey: ['menu'], queryFn: getMenu, staleTime: 30_000 });
+export function useMenu({ refetchInterval }: { refetchInterval?: number } = {}) {
+  return useQuery({ queryKey: ['menu'], queryFn: getMenu, staleTime: 30_000, refetchInterval });
 }
 
 /**
@@ -26,7 +25,8 @@ export function useMenu() {
  * arrives, so the cart never holds a line the guest cannot see or remove.
  */
 export function useDropRemovedDishes() {
-  const { data } = useMenu();
+  // The tabs layout observes the shared menu while the app is open.
+  const { data } = useMenu({ refetchInterval: 30_000 });
   const items = useCart((s) => s.items);
   const remove = useCart((s) => s.remove);
   useEffect(() => {

@@ -261,6 +261,7 @@ def test_attachments_and_unsupported_messages_keep_an_indicator_but_no_media_url
     thread = Thread.objects.get()
     assert thread.last_message_preview == "Shared reel: Kjo duket mirë" and thread.unread_count == 3
     assert "lookaside" not in json.dumps(list(Message.objects.values()), default=str)
+    assert "lookaside" not in json.dumps(WebhookDelivery.objects.get().payload)
 
 
 def test_replies_sent_from_instagram_itself_appear_as_outgoing_and_mark_the_thread_seen():
@@ -313,6 +314,7 @@ def test_whatsapp_names_numbers_locations_and_unknown_types():
     assert (thread.external_user_id, thread.display_name, thread.contact_phone) == ("XK.1000000000000000003", "Drita S.", "38344000003")
     assert [(m.kind, m.attachment_types) for m in thread.messages.all()] == [("text", []), ("attachment", ["location"]), ("unsupported", [])]
     assert "42.6629" not in json.dumps(list(Message.objects.values("body", "attachment_types")))
+    assert "42.6629" not in json.dumps(WebhookDelivery.objects.get().payload)
     assert thread.last_message_preview == "Unsupported message: open the original app to view it"
 
 

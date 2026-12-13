@@ -137,6 +137,7 @@ def test_privacy_page_covers_messages_and_support_page_has_deletion_instructions
     privacy = Client().get("/privacy/").content.decode()
     assert "Mesazhet në Instagram, WhatsApp dhe Viber" in privacy and "Messages on Instagram, WhatsApp and Viber" in privacy
     assert "Bisedat fshihen 180 ditë pas mesazhit të fundit" in privacy
-    assert "deleted 180 days after the last message" in privacy and "raw notifications after 30 days" in privacy
+    assert "deleted 180 days after the last message" in privacy and "stored notification copies after 30 days" in privacy
+    assert "remove location coordinates" in privacy
     support = Client().get("/support/").content.decode()
     assert 'id="data-deletion"' in support and 'id="fshirja"' in support  # Meta's "data deletion instructions URL"

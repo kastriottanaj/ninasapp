@@ -197,7 +197,8 @@ Guide: https://developers.viber.com/docs/api/rest-bot-api/
    `X-Viber-Content-Signature`, an HMAC-SHA256 with the bot token. The check runs on the raw
    bytes, before parsing. Anything unsigned or wrongly signed gets 403 and appears in access logs. Meta’s
    verification `GET` echoes `hub.challenge` only for the right verify token.
-2. **Stored before it is applied.** Each signed body is saved (`WebhookDelivery`), then every
+2. **Stored before it is applied.** Each signed payload is stripped of structured locations and
+   attachment data that the inbox does not use, then saved (`WebhookDelivery`). Every
    event in it is applied in its own transaction. One bad event is counted and skipped, and the
    rest of the batch is kept. If the body cannot be saved at all, the API answers 503 so the
    provider retries. Once a body is saved, the answer is 200.
@@ -220,7 +221,7 @@ python manage.py purge_inbox                          # run daily: deletes conve
 
 * Logs never contain message text, names, phone numbers or provider IDs; a test enforces this.
   The log filter also masks `hub.verify_token` and `hub.challenge` in access-log lines.
-* Raw webhook bodies (which contain message text) are deleted after 30 days by the purge command,
+* Stored webhook copies (which contain message text) are deleted after 30 days by the purge command,
   including deliveries that still have processing errors. Reprocess failures within that window.
 * Conversations are deleted `NINAS_INBOX_RETENTION_DAYS` (365 unless set) after their last
   message, by `purge_inbox`. The privacy page states both periods.

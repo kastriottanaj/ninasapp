@@ -243,10 +243,18 @@ try {
   const catValue = await desk.evaluate((name) => [...document.querySelectorAll('dialog.dishmodal select option')].find((o) => o.textContent === name)?.value, CATEGORY);
   await desk.select('dialog.dishmodal select', catValue);
   await desk.type('dialog.dishmodal input[inputmode="decimal"]', '1,80');
+  await desk.$eval('dialog.dishmodal input[type="file"]', (input) => {
+    const files = new DataTransfer();
+    files.items.add(new File(['Invalid image file'], 'unreadable.jpg', { type: 'image/jpeg' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await clickText(desk, 'dialog.dishmodal button', 'Add dish');
+  await waitText(desk, `${DISH} was saved, but not the photo`);
   await (await desk.$('dialog.dishmodal input[type="file"]')).uploadFile(photo);
   await desk.waitForSelector('dialog.dishmodal img.dishphoto');
   await shot(desk, '03-desk-pjate-e-re');
-  await clickText(desk, 'dialog.dishmodal button', 'Add dish');
+  await clickText(desk, 'dialog.dishmodal button', 'Save');
   await waitText(desk, `${DISH} added to the menu.`);
   await desk.waitForFunction(
     (name) => [...document.querySelectorAll('.dishrow')].some((r) => r.innerText.includes(name) && r.querySelector('img.dishthumb')?.src.includes('/api/v1/menu/photos/')),
@@ -254,6 +262,8 @@ try {
     DISH,
   );
   await waitText(desk, '€1.80');
+  const savedDishes = (await deskApi(desk, 'staff/menu')).body.items.filter((item) => item.name === DISH);
+  if (savedDishes.length !== 1) throw new Error(`Photo retry left ${savedDishes.length} copies of ${DISH}`);
   await shot(desk, '04-desk-pjata-u-shtua');
   ok(`Added “${DISH}” in ${CATEGORY} for €1.80 with a photo; the desk shows the server’s copy of the photo`);
 
@@ -278,6 +288,8 @@ try {
   ok('The guest adds it to the cart, priced by the server');
 
   // ── Price change, not available, delete ──────────────────────────────────────────────────
+  await guestMenu(guest);
+  await clickText(guest, '[role="tab"]', CATEGORY);
   const dish = (await deskApi(desk, 'staff/menu')).body.items.find((i) => i.name === DISH);
   await desk.click(`button[aria-label="Edit ${DISH}"]`);
   await desk.waitForSelector('dialog.dishmodal[open]');
@@ -287,8 +299,8 @@ try {
   await clickText(desk, 'dialog.dishmodal button', 'Save');
   await waitText(desk, `${DISH} saved.`);
   await waitText(desk, '€2.00');
-  const priceDelay = await untilGuestSees(guest, '2,00 €');
-  ok(`A new price on the desk (€2.00) reached the app ${priceDelay} s later`);
+  await waitText(guest, '2,00 €', 75000);
+  ok('A new price on the desk (€2.00) reached the open app');
 
   await desk.evaluate((name) => {
     const row = [...document.querySelectorAll('.dishrow')].find((r) => r.innerText.includes(name));

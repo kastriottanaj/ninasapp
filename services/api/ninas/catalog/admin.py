@@ -8,6 +8,12 @@ class MenuCategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "sort_order")
     prepopulated_fields = {"slug": ("name",)}
 
+    def get_readonly_fields(self, request, obj=None):
+        return ("slug",) if obj else ()
+
+    def get_prepopulated_fields(self, request, obj=None):
+        return {} if obj else super().get_prepopulated_fields(request, obj)
+
 
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):

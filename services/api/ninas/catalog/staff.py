@@ -5,11 +5,11 @@ from django.db import transaction
 from django.utils.text import slugify
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ninas.orders.serializers import ErrorSerializer
+from ninas.parsers import MenuPhotoParser
 
 from .models import MenuCategory, MenuItem, MenuPhoto
 from .photos import PhotoError, process_photo
@@ -139,7 +139,7 @@ class StaffMenuItemView(APIView):
 
 
 class StaffMenuPhotoView(APIView):
-    parser_classes = [MultiPartParser]
+    parser_classes = [MenuPhotoParser]
 
     @extend_schema(
         operation_id="staffUploadDishPhoto",

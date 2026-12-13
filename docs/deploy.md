@@ -26,6 +26,7 @@ lists them with placeholders.
 
 | Variable | Example | Notes |
 | --- | --- | --- |
+| `DJANGO_SETTINGS_MODULE` | `config.settings.production` | Set for the API, release commands, and daily jobs. Use `config.settings.staging` on staging |
 | `DJANGO_SECRET_KEY` | 50+ random characters | Required. `python -c "import secrets; print(secrets.token_urlsafe(64))"` |
 | `DATABASE_URL` | `postgres://user:pass@host:5432/ninas` | Required |
 | `DJANGO_ALLOWED_HOSTS` | `api.ninas.example` | Required. The API’s host name |
@@ -40,10 +41,15 @@ lists them with placeholders.
 HSTS is on by default. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` only when the
 whole domain is HTTPS-only.
 
+Set upload limits at the HTTPS ingress so oversized requests are rejected before the host buffers
+them. Allow up to 11 MiB for the staff dish photo route and up to 256 KiB for REST JSON routes.
+Keep the provider webhook routes on their own body-size limit.
+
 ## 3. Build and release the API
 
 ```bash
 cd services/api
+export DJANGO_SETTINGS_MODULE=config.settings.production  # use config.settings.staging on staging
 pip install -r requirements.txt
 python manage.py collectstatic --noinput      # the Django admin’s CSS and JS, served by WhiteNoise
 python manage.py migrate --noinput            # also creates the cache table used by rate limits

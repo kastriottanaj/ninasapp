@@ -1,6 +1,7 @@
 """Admin-only access, login hardening and status changes from the restaurant desk."""
 
 import pytest
+from django.core.management import call_command
 from django.test import override_settings
 from django_otp.oath import totp
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -133,6 +134,31 @@ def test_login_is_throttled(seeded, admin_user):
     client = APIClient(enforce_csrf_checks=True)
     codes = [login(client, password=f"guess-{i}").status_code for i in range(6)]
     assert codes[:5] == [400] * 5 and codes[5] == 429
+    csrf = client.cookies["ninas_csrftoken"].value
+    admin_login = client.post(
+        "/django-admin/login/", {"username": admin_user.username, "password": ADMIN_PASSWORD},
+        format="multipart", HTTP_X_CSRFTOKEN=csrf,
+    )
+    assert admin_login.status_code == 429 and int(admin_login["Retry-After"]) > 0
+
+
+def test_revocation_includes_django_admin_sessions(admin_user, non_admin_user):
+    admin_user.is_staff = True
+    admin_user.save(update_fields=["is_staff"])
+    admin_client = APIClient()
+    other_client = APIClient()
+    other_client.force_login(non_admin_user)
+    response = admin_client.post(
+        "/django-admin/login/", {"username": admin_user.username, "password": ADMIN_PASSWORD}, format="multipart"
+    )
+    assert response.status_code == 302
+    assert admin_client.get("/api/v1/staff/session").status_code == 200
+    assert not DeskSession.objects.filter(user=admin_user).exists()
+
+    call_command("revoke_desk_access", "--username", admin_user.username)
+
+    assert admin_client.get("/api/v1/staff/session").status_code == 403
+    assert other_client.session.get("_auth_user_id") == str(non_admin_user.pk)
 
 
 @override_settings(NINAS={"QUOTE_TTL_SECONDS": 600, "REQUIRE_ADMIN_MFA": True, "ALLOW_DEMO_FIXTURES": True})

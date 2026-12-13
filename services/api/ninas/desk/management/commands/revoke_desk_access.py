@@ -5,7 +5,7 @@ from ninas.desk.models import DeskSession
 
 
 class Command(BaseCommand):
-    help = "End every desk session for a user; with --disable also deactivate the account."
+    help = "End every staff session, including Django admin sessions. --disable also deactivates the account."
 
     def add_arguments(self, parser):
         parser.add_argument("--username", required=True)
@@ -15,8 +15,8 @@ class Command(BaseCommand):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise CommandError("No such user.")
+        ended = DeskSession.revoke_all(user)
         if disable:
             user.is_active = False
             user.save(update_fields=["is_active"])  # the post_save signal also revokes sessions
-        ended = DeskSession.revoke_all(user)
         self.stdout.write(self.style.SUCCESS(f"Ended {ended} session(s) for '{username}'."))

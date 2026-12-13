@@ -1,6 +1,7 @@
 from collections.abc import Mapping
 from hashlib import sha256
 
+from rest_framework.request import Request
 from rest_framework.throttling import SimpleRateThrottle
 
 
@@ -19,9 +20,12 @@ class LoginUsernameThrottle(SimpleRateThrottle):
     scope = "login_user"
 
     def get_cache_key(self, request, view):
-        if request.method != "POST" or not isinstance(request.data, Mapping):
+        if request.method != "POST":
             return None
-        username = request.data.get("username")
+        data = request.data if isinstance(request, Request) else request.POST
+        if not isinstance(data, Mapping):
+            return None
+        username = data.get("username")
         if not isinstance(username, str) or not username.strip():
             return None
         identity = f"{self.get_ident(request)}\n{username.strip().lower()[:150]}"

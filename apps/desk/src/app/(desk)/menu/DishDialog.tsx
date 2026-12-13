@@ -56,12 +56,14 @@ export function DishDialog({
   dish,
   categories,
   onClose,
+  onChanged,
   onSaved,
 }: {
   open: boolean;
   dish: StaffMenuItem | null;
   categories: StaffCategory[];
   onClose: () => void;
+  onChanged: () => void;
   onSaved: (message: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,19 +73,20 @@ export function DishDialog({
   const [removePhoto, setRemovePhoto] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [createdDish, setCreatedDish] = useState<StaffMenuItem | null>(null);
+  const currentDish = dish ?? createdDish;
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (open) {
-      /* eslint-disable react-hooks/set-state-in-effect -- reset the form each time it opens */
+    if (open && !d.open) {
       setForm(dish ? fromDish(dish) : blank(categories[0]?.slug ?? ''));
       setFile(null);
       setRemovePhoto(false);
       setErrors({});
-      /* eslint-enable react-hooks/set-state-in-effect */
-      if (!d.open) d.showModal();
-    } else if (d.open) d.close();
+      setCreatedDish(null);
+      d.showModal();
+    } else if (!open && d.open) d.close();
   }, [open, dish, categories]);
 
   useEffect(() => {
@@ -98,7 +101,7 @@ export function DishDialog({
   }, [file]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const shownPhoto = preview ?? (removePhoto ? null : dish?.photo_url ?? null);
+  const shownPhoto = preview ?? (removePhoto ? null : currentDish?.photo_url ?? null);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -118,9 +121,10 @@ export function DishDialog({
     setBusy(true);
     setErrors({});
     try {
-      const saved = dish
-        ? await api<StaffMenuItem>(`staff/menu/items/${dish.id}`, { method: 'PATCH', body })
+      const saved = currentDish
+        ? await api<StaffMenuItem>(`staff/menu/items/${currentDish.id}`, { method: 'PATCH', body })
         : await api<StaffMenuItem>('staff/menu/items', { method: 'POST', body });
+      if (!currentDish) setCreatedDish(saved);
       if (file) {
         const upload = new FormData();
         upload.append('photo', file);
@@ -129,10 +133,10 @@ export function DishDialog({
         } catch (err) {
           const detail = err instanceof ApiError ? String(err.body.detail ?? 'The photo was not saved.') : 'The photo was not saved.';
           setErrors({ photo: `${saved.name} was saved, but not the photo: ${detail}` });
-          setBusy(false);
+          onChanged();
           return;
         }
-      } else if (removePhoto && dish?.photo_url) {
+      } else if (removePhoto && currentDish?.photo_url) {
         await api(`staff/menu/items/${saved.id}/photo`, { method: 'DELETE' });
       }
       onSaved(dish ? `${saved.name} saved.` : `${saved.name} added to the menu.`);
@@ -144,11 +148,11 @@ export function DishDialog({
   };
 
   const remove = async () => {
-    if (!dish || !window.confirm(`Delete ${dish.name} from the menu? Past orders keep their lines.`)) return;
+    if (!currentDish || !window.confirm(`Delete ${currentDish.name} from the menu? Past orders keep their lines.`)) return;
     setBusy(true);
     try {
-      await api(`staff/menu/items/${dish.id}`, { method: 'DELETE' });
-      onSaved(`${dish.name} deleted.`);
+      await api(`staff/menu/items/${currentDish.id}`, { method: 'DELETE' });
+      onSaved(`${currentDish.name} deleted.`);
     } catch (err) {
       setErrors(fieldErrors(err));
     } finally {
@@ -157,13 +161,19 @@ export function DishDialog({
   };
 
   return (
-    <dialog ref={dialog} className="modal dishmodal" aria-labelledby="dish-title" onClose={onClose}>
+    <dialog
+      ref={dialog}
+      className="modal dishmodal"
+      aria-labelledby="dish-title"
+      onClose={onClose}
+      onCancel={(event) => { if (busy) event.preventDefault(); }}
+    >
       <form onSubmit={save} noValidate>
         <div className="row">
           <h2 id="dish-title" className="sectiontitle">
-            {dish ? `Edit ${dish.name}` : 'Add a dish'}
+            {currentDish ? `Edit ${currentDish.name}` : 'Add a dish'}
           </h2>
-          <button type="button" className="close" aria-label="Close" onClick={onClose}>
+          <button type="button" className="close" aria-label="Close" onClick={onClose} disabled={busy}>
             <Icon name="close" />
           </button>
         </div>
@@ -260,7 +270,7 @@ export function DishDialog({
         </div>
         {errors.form ? <p className="formerror">{errors.form}</p> : null}
         <div className="dialogactions">
-          {dish ? (
+          {currentDish ? (
             <button type="button" className="textbtn danger" onClick={remove} disabled={busy}>
               Delete dish
             </button>
@@ -268,11 +278,11 @@ export function DishDialog({
             <span />
           )}
           <div className="titleactions">
-            <button type="button" className="outline" onClick={onClose}>
+            <button type="button" className="outline" onClick={onClose} disabled={busy}>
               Cancel
             </button>
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? 'Saving…' : dish ? 'Save' : 'Add dish'}
+              {busy ? 'Saving…' : currentDish ? 'Save' : 'Add dish'}
             </button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import pytest
 from ninas.catalog import demo_seed
 from ninas.catalog.geo import contains, first_matching_zone
 from ninas.catalog.models import DeliveryZone
+from ninas.parsers import BoundedJSONParser
 
 from .conftest import cart, quote, two_dishes
 
@@ -21,6 +22,12 @@ def test_same_cart_for_pickup_is_7_50_without_an_address(seeded, guest):
     q = quote(guest, two_dishes(seeded), fulfillment="pickup", destination=demo_seed.SAMPLE_QENDER)
     assert (q["food_cents"], q["delivery_cents"], q["total_cents"]) == (750, 0, 750)
     assert q["destination"] is None  # pickup never keeps the delivery address
+
+
+def test_quote_json_budget_is_checked_before_loading_the_cart(guest, monkeypatch):
+    monkeypatch.setattr(BoundedJSONParser, "max_body_bytes", 16)
+    response = guest.post("/api/v1/quotes", {"fulfillment": "pickup", "items": []}, format="json")
+    assert response.status_code == 413 and response.json()["code"] == "request_too_large"
 
 
 def test_second_zone_quote_is_10_00(seeded, guest):

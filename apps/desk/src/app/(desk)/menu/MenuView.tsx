@@ -115,6 +115,7 @@ export function MenuView() {
           dish={editing === 'new' ? null : editing}
           categories={menu.categories}
           onClose={() => setEditing(null)}
+          onChanged={load}
           onSaved={saved}
         />
       ) : null}

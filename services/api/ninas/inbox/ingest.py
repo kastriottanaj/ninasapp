@@ -17,6 +17,7 @@ from .channels import ADAPTERS, config
 from .demo_fixtures import FIXTURE_CONFIG
 from .events import Deleted, Edited, Foreign, Inbound, Skipped, Verified
 from .models import ChannelState, Direction, Message, MessageKind, Thread, WebhookDelivery
+from .redaction import redact_payload
 
 log = logging.getLogger("ninas.inbox")
 
@@ -50,6 +51,7 @@ def preview_for(kind: str, body: str, attachment_types: list[str], deleted: bool
 
 def store_delivery(channel: str, raw: bytes, payload: dict, *, is_fixture: bool = False) -> tuple[WebhookDelivery, bool]:
     digest = hashlib.sha256(raw).hexdigest()
+    redact_payload(channel, payload)
     try:
         with transaction.atomic():
             return WebhookDelivery.objects.get_or_create(

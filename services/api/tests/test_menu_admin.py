@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from ninas.catalog.models import MenuCategory, MenuItem, MenuPhoto
 from ninas.orders.models import OrderLine
+from ninas.parsers import MenuPhotoParser
 
 from .conftest import cart, quote, submit
 
@@ -59,6 +60,14 @@ def test_menu_writes_need_the_csrf_token(seeded, admin_user):
     client.force_login(admin_user)
     response = client.post("/api/v1/staff/menu/items", {"name": "X", "category": "pizza", "price_cents": 100}, format="json")
     assert response.status_code == 403
+
+
+def test_photo_request_limit_applies_to_the_whole_form(seeded, admin_client, monkeypatch):
+    monkeypatch.setattr(MenuPhotoParser, "max_body_bytes", 128)
+    item = seeded["pizza-ninas"]
+    response = admin_client.put(f"/api/v1/staff/menu/items/{item.id}/photo", {"photo": jpeg((12, 12))}, format="multipart")
+    assert response.status_code == 413 and response.json()["code"] == "request_too_large"
+    assert not MenuPhoto.objects.filter(item=item).exists()
 
 
 def test_admin_adds_a_category_and_a_dish_that_guests_can_order(seeded, admin_client, guest):

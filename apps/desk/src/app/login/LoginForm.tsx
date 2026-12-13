@@ -18,7 +18,7 @@ function safeNext(value: string | null, origin: string) {
   if (!value) return fallback;
   try {
     const target = new URL(value, origin);
-    const deskPaths = ['/orders', '/inbox', '/map'];
+    const deskPaths = ['/orders', '/inbox', '/map', '/menu'];
     return target.origin === origin && deskPaths.includes(target.pathname) ? target : fallback;
   } catch {
     return fallback;

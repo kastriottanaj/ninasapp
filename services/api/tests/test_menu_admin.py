@@ -8,7 +8,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 from rest_framework.test import APIClient
 
-from ninas.catalog.models import MenuCategory, MenuItem, MenuPhoto
+from ninas.catalog import demo_seed
+from ninas.catalog.models import DeliveryZone, MenuCategory, MenuItem, MenuPhoto
 from ninas.orders.models import OrderLine
 from ninas.parsers import MenuPhotoParser
 
@@ -211,3 +212,56 @@ def test_staff_menu_lists_everything_with_counts(seeded, admin_client):
     data = admin_client.get("/api/v1/staff/menu").json()
     assert {c["slug"]: c["item_count"] for c in data["categories"]} == {"pizza": 3, "burger": 1, "wrap": 1}
     assert len(data["items"]) == 5 and any(not i["is_available"] for i in data["items"])
+
+
+# ── Delivery fees ────────────────────────────────────────────────────────────────────────────
+
+PRIZREN = {"lat": 42.2139, "lng": 20.7397, "address_line": "Prizren"}
+
+
+@pytest.mark.parametrize("method,path", [("get", "/api/v1/staff/zones"), ("patch", "/api/v1/staff/zones/1")])
+def test_only_the_administrator_reaches_delivery_fees(seeded, non_admin_user, method, path):
+    assert getattr(APIClient(), method)(path, {}, format="json").status_code == 403
+    helper = APIClient()
+    helper.force_login(non_admin_user)
+    assert getattr(helper, method)(path, {}, format="json").status_code == 403
+
+
+def test_zones_are_listed_in_the_order_pins_are_checked(seeded, admin_client):
+    zones = admin_client.get("/api/v1/staff/zones").json()
+    assert [(z["name"], z["fee_cents"], z["is_active"]) for z in zones] == [
+        ("Qendër", 150, True), ("Periferi", 250, True), ("Kosovë", 250, True),
+    ]
+
+
+def test_a_new_delivery_fee_reaches_the_guests_quote(seeded, admin_client, guest):
+    kosove = DeliveryZone.objects.get(name="Kosovë")
+    response = admin_client.patch(f"/api/v1/staff/zones/{kosove.id}", {"fee_cents": 300}, format="json")
+    assert response.status_code == 200 and response.json()["fee_cents"] == 300
+    q = quote(guest, cart(seeded, **{"pizza-ninas": 1, "ninas-burger": 1}), destination=PRIZREN)
+    assert (q["zone_name"], q["delivery_cents"], q["total_cents"]) == ("Kosovë", 300, 1050)
+
+
+def test_free_delivery_and_a_zone_switched_off(seeded, admin_client, guest):
+    qender = DeliveryZone.objects.get(name="Qendër")
+    admin_client.patch(f"/api/v1/staff/zones/{qender.id}", {"fee_cents": 0}, format="json")
+    q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=demo_seed.SAMPLE_QENDER)
+    assert (q["zone_name"], q["delivery_cents"]) == ("Qendër", 0)
+    kosove = DeliveryZone.objects.get(name="Kosovë")
+    admin_client.patch(f"/api/v1/staff/zones/{kosove.id}", {"is_active": False}, format="json")
+    q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=PRIZREN)
+    assert not q["eligible"] and [p["code"] for p in q["problems"]] == ["out_of_zone"]
+
+
+@pytest.mark.parametrize("body", [{"fee_cents": -1}, {"fee_cents": 10_001}, {"name": "  "}, {"name": "qendër"}])
+def test_invalid_zone_changes_are_refused(seeded, admin_client, body):
+    kosove = DeliveryZone.objects.get(name="Kosovë")
+    assert admin_client.patch(f"/api/v1/staff/zones/{kosove.id}", body, format="json").status_code == 400
+
+
+def test_the_zone_area_and_order_cannot_be_changed_from_the_desk(seeded, admin_client):
+    kosove = DeliveryZone.objects.get(name="Kosovë")
+    before = (kosove.polygon, kosove.priority)
+    admin_client.patch(f"/api/v1/staff/zones/{kosove.id}", {"polygon": [[0, 0], [0, 1], [1, 1]], "priority": 1}, format="json")
+    kosove.refresh_from_db()
+    assert (kosove.polygon, kosove.priority) == before

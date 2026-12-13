@@ -16,3 +16,4 @@ export type InboxMessage = S['InboxMessage'];
 export type StaffMenu = S['StaffMenu'];
 export type StaffMenuItem = S['StaffMenuItem'];
 export type StaffCategory = S['StaffCategory'];
+export type StaffZone = S['StaffZone'];

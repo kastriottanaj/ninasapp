@@ -37,7 +37,7 @@ exactly: cream background, forest active colour, bold label, count badge.
 | 8 | Demo replies saved in the page’s local storage | Saved in this browser tab only, cleared at sign-out, marked “Demo reply, not sent” | The brief keeps the composer in demo mode. A shared desk computer should not keep reply text |
 | 9 | Opening the inbox shows a thread; “Demo” for every channel | Nothing opens (or is marked read) by itself. Opening marks read only through the newest message on screen. Each channel shows Demo, Setup needed, Awaiting a message or Receiving, from server evidence | Truthful read and connection states |
 | 10 | Photos and other media inside bubbles | A label (“Photo”, “Location”…) and the caption, with a pointer to the original app for unsupported types | Media URLs expire and can carry personal data. Coordinates sent in chat are not stored |
-| 11 | — (no menu editor) | **Menu** page: add, edit, price, hide (“Not available”) and delete dishes, upload photos, add, rename, reorder and delete categories (`screenshots/25-desk-menu.jpg`, `26-desk-pjate-e-re.jpg`; the app: `27-app-kategori-e-re.jpg`, `28-ios-banner-me-foto.jpg`) | The restaurant must change the menu after release without an app update or a developer |
+| 11 | — (no menu editor) | **Menu** page: add, edit, price, hide (“Not available”) and delete dishes, upload photos, add, rename, reorder and delete categories, and set each delivery zone’s fee or switch it off (**Delivery fees**; the zones’ areas are not edited there) (`screenshots/25-desk-menu.jpg`, `26-desk-pjate-e-re.jpg`; the app: `27-app-kategori-e-re.jpg`, `28-ios-banner-me-foto.jpg`) | The restaurant must change the menu after release without an app update or a developer |
 
 ## Engineering choices
 

@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 from ninas.orders.serializers import ErrorSerializer
 from ninas.parsers import MenuPhotoParser
 
-from .models import MenuCategory, MenuItem, MenuPhoto
+from .models import DeliveryZone, MenuCategory, MenuItem, MenuPhoto
 from .photos import PhotoError, process_photo
 
 
@@ -209,3 +209,48 @@ class StaffCategoryView(APIView):
             )
         category.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class StaffZoneSerializer(serializers.ModelSerializer):
+    """A delivery zone as the desk edits it: its name, its fee and whether it delivers. The area
+    itself (the polygon) is not edited here."""
+
+    fee_cents = serializers.IntegerField(min_value=0, max_value=10_000)
+
+    class Meta:
+        model = DeliveryZone
+        fields = ["id", "name", "fee_cents", "priority", "is_active"]
+        read_only_fields = ["id", "priority"]
+
+    def validate_name(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Enter a name.")
+        clash = DeliveryZone.objects.filter(name__iexact=value)
+        if self.instance:
+            clash = clash.exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise serializers.ValidationError("A zone with this name already exists.")
+        return value
+
+
+class StaffZonesView(APIView):
+    @extend_schema(operation_id="staffListZones", responses=StaffZoneSerializer(many=True))
+    def get(self, request):
+        # The order a pin is checked in: the first zone that contains it sets the fee.
+        return Response(StaffZoneSerializer(DeliveryZone.objects.order_by("priority", "id"), many=True).data)
+
+
+class StaffZoneView(APIView):
+    @extend_schema(
+        operation_id="staffUpdateZone",
+        request=StaffZoneSerializer(partial=True),
+        responses={200: StaffZoneSerializer, 404: ErrorSerializer},
+    )
+    def patch(self, request, pk: int):
+        zone = DeliveryZone.objects.filter(pk=pk).first()
+        if zone is None:
+            return NOT_FOUND
+        data = StaffZoneSerializer(zone, data=request.data, partial=True)
+        data.is_valid(raise_exception=True)
+        return Response(StaffZoneSerializer(data.save()).data)

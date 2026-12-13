@@ -9,6 +9,7 @@ import { money } from '@/lib/format';
 import type { StaffMenu, StaffMenuItem } from '@/lib/types';
 
 import { CategoriesDialog } from './CategoriesDialog';
+import { DeliveryFeesDialog } from './DeliveryFeesDialog';
 import { DishDialog } from './DishDialog';
 
 /** The restaurant’s menu, as guests see it in the app. Every change is saved on the server at once. */
@@ -18,6 +19,7 @@ export function MenuView() {
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<StaffMenuItem | 'new' | null>(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [feesOpen, setFeesOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -55,6 +57,9 @@ export function MenuView() {
         title="Menu"
         side={
           <div className="titleactions">
+            <button type="button" className="outline" onClick={() => setFeesOpen(true)}>
+              Delivery fees
+            </button>
             <button type="button" className="outline" onClick={() => setCategoriesOpen(true)}>
               Categories
             </button>
@@ -65,7 +70,7 @@ export function MenuView() {
           </div>
         }
       />
-      <p className="lede">Guests see changes in the app within a minute. Prices in orders always come from here.</p>
+      <p className="lede">Dishes, prices and delivery fees. Guests see changes in the app within a minute; prices in orders always come from here.</p>
       {failed ? <p className="banner">Cannot load the menu. Check the connection and reload the page.</p> : null}
       {menu === null && !failed ? <p className="empty">Loading…</p> : null}
       {menu?.categories.map((category) => {
@@ -119,6 +124,7 @@ export function MenuView() {
           onSaved={saved}
         />
       ) : null}
+      <DeliveryFeesDialog open={feesOpen} onClose={() => setFeesOpen(false)} />
       {menu ? (
         <CategoriesDialog
           open={categoriesOpen}

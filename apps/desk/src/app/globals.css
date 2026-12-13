@@ -273,6 +273,12 @@ select { appearance: none; background: var(--card); border: 1px solid #cfd6c9; b
 .catrow .catorder { flex: none; width: 64px; }
 .catrow .sub { min-width: 62px; }
 .addcat { border-top: 1px solid var(--line); padding-top: 14px; }
+.feesmodal { width: min(620px, 95vw); }
+.zonerow.off input:not([type="checkbox"]) { opacity: .6; }
+.zoneorder { width: 26px; height: 26px; flex: none; border-radius: 50%; background: #eef1e6; color: var(--muted); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.feefield { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.catrow .feefield input { width: 76px; flex: none; text-align: right; }
+.zonerow .switch { min-width: 92px; }
 @media (max-width: 760px) {
   .dishrow { grid-template-columns: 48px minmax(0, 1fr) auto; padding-inline: 12px; }
   .dishrow .switch, .dishrow .smallbtn { grid-column: 2 / -1; justify-self: start; }

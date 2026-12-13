@@ -697,6 +697,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/staff/zones:
+    get:
+      operationId: staffListZones
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffZone'
+          description: ''
+  /api/v1/staff/zones/{id}:
+    patch:
+      operationId: staffUpdateZone
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffZoneRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffZone'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
 components:
   schemas:
     CartItemRequest:
@@ -1148,6 +1195,22 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+    PatchedStaffZoneRequest:
+      type: object
+      description: |-
+        A delivery zone as the desk edits it: its name, its fee and whether it delivers. The area
+        itself (the polygon) is not edited here.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        fee_cents:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        is_active:
+          type: boolean
     PaymentMethodEnum:
       enum:
       - cash
@@ -1699,6 +1762,32 @@ components:
       - name
       - quantity
       - unit_price_cents
+    StaffZone:
+      type: object
+      description: |-
+        A delivery zone as the desk edits it: its name, its fee and whether it delivers. The area
+        itself (the polygon) is not edited here.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        fee_cents:
+          type: integer
+          maximum: 10000
+          minimum: 0
+        priority:
+          type: integer
+          readOnly: true
+        is_active:
+          type: boolean
+      required:
+      - fee_cents
+      - id
+      - name
+      - priority
     StaleOrder:
       type: object
       properties:

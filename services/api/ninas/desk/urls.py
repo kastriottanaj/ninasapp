@@ -21,4 +21,7 @@ urlpatterns = [
     path("menu/items/<int:pk>/photo", menu.StaffMenuPhotoView.as_view(), name="staff-menu-photo"),
     path("menu/categories", menu.StaffCategoriesView.as_view(), name="staff-menu-categories"),
     path("menu/categories/<int:pk>", menu.StaffCategoryView.as_view(), name="staff-menu-category"),
+    # Delivery fees per zone.
+    path("zones", menu.StaffZonesView.as_view(), name="staff-zones"),
+    path("zones/<int:pk>", menu.StaffZoneView.as_view(), name="staff-zone"),
 ]

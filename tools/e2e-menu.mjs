@@ -344,6 +344,54 @@ try {
   await shot(desk, '07-desk-inbox');
   ok('The inbox names the channel of every conversation: Instagram, WhatsApp or Viber');
 
+  // ── Delivery fees ────────────────────────────────────────────────────────────────────────
+  const pizzaId = (await (await fetch(`${API}/api/v1/menu`)).json()).items.find((i) => i.slug === 'pizza-ninas').id;
+  const prizrenFee = async () => {
+    const r = await fetch(`${API}/api/v1/quotes`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        fulfillment: 'delivery',
+        items: [{ menu_item_id: pizzaId, quantity: 1 }],
+        destination: { lat: 42.2139, lng: 20.7397, address_line: 'Prizren' },
+      }),
+    });
+    const q = await r.json();
+    return `${q.zone_name} ${q.delivery_cents}`;
+  };
+  const expectFee = async (expected) => {
+    for (let i = 0; i < 30; i++) {
+      if ((await prizrenFee()) === expected) return;
+      await sleep(500);
+    }
+    throw new Error(`Prizren is priced ${await prizrenFee()}, expected ${expected}`);
+  };
+  const setFee = async (value) => {
+    await waitGone(desk, 'Kosovë: delivery fee saved.'); // the previous save's notice has closed
+    const input = await desk.waitForSelector('dialog.feesmodal input[aria-label="Delivery fee for Kosovë in euros"]');
+    await input.click({ count: 3 });
+    await input.type(value);
+    await desk.click('dialog.feesmodal button[aria-label="Save Kosovë"]');
+    await waitText(desk, 'Kosovë: delivery fee saved.');
+  };
+  await desk.goto(`${DESK}/menu`, { waitUntil: 'networkidle2' });
+  await clickText(desk, 'button', 'Delivery fees');
+  const oldFee = await (await desk.waitForSelector('dialog.feesmodal input[aria-label="Delivery fee for Kosovë in euros"]')).evaluate((i) => i.value);
+  await setFee('3,00');
+  await expectFee('Kosovë 300');
+  await shot(desk, '08-desk-tarifat');
+  await setFee(oldFee);
+  await expectFee(`Kosovë ${Math.round(Number(oldFee) * 100)}`);
+  await desk.click('dialog.feesmodal button[aria-label="Close delivery fees"]');
+  ok(`Delivery fees on the desk: Kosovë changed from €${oldFee} to €3.00 priced a Prizren delivery at €3.00 at once, then went back`);
+
+  // ── Orders and messages together ─────────────────────────────────────────────────────────
+  await desk.goto(`${DESK}/orders`, { waitUntil: 'networkidle2' });
+  await desk.waitForSelector('.order, .empty', { timeout: 15000 });
+  await desk.waitForSelector('.inboxstrip .previewthread', { timeout: 15000 });
+  await shot(desk, '09-desk-porosite-mesazhet');
+  ok('The Orders page shows the order table and, below it, the latest messages with their channels');
+
   await desk.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
   await desk.goto(`${DESK}/menu`, { waitUntil: 'networkidle2' });
   await waitText(desk, 'Pizza Nina’s');

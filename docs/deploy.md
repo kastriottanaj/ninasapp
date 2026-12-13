@@ -154,3 +154,50 @@ database and gunicorn:
   given at build time.
 
 Not verified here: a real host, TLS, the proxy headers and the daily jobs on a schedule.
+
+## 9. Render
+
+`render.yaml` at the repository root is a Render Blueprint for all of it, in Frankfurt:
+
+* `ninas-api`, the Django API;
+* `ninas-desk`, the Next.js desk;
+* `ninas-db`, PostgreSQL 16, reachable only from these services;
+* `ninas-daily`, the clean-up job at 02:00 UTC.
+
+The file passes Render’s published JSON schema.
+
+At the plans in the file, it costs about $21 a month: $7 + $7 for the two web services, $6 for the
+database and about $1 for the job (Render’s prices, 13 December 2026).
+
+1. Push `main` to GitHub. Render deploys from it, and redeploys on every later push.
+2. In Render: **New → Blueprint**, connect the GitHub repository, and pick `render.yaml`. Render
+   asks for each value marked `sync: false`:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DJANGO_ALLOWED_HOSTS` | `api.<domain>,ninas-api.onrender.com` |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://admin.<domain>` |
+   | `NINAS_API_ORIGIN` (desk) | `https://api.<domain>` |
+   | `NEXT_PUBLIC_MAP_TILE_URL` (desk) | The tile provider’s URL, with its key |
+   | `NEXT_PUBLIC_MAP_ATTRIBUTION` (desk) | The provider’s required credit line |
+   | Messaging variables | Leave empty until a channel is connected |
+
+   Render generates `DJANGO_SECRET_KEY` and fills in `DATABASE_URL`. For an existing Blueprint,
+   set missing values in the relevant service’s **Environment** settings. Render only prompts for
+   `sync: false` values when the Blueprint is first created.
+3. Under each web service → **Settings → Custom Domains**, add the domain: `api.<domain>` to
+   `ninas-api` and `admin.<domain>` to `ninas-desk`. At the domain registrar, add a CNAME record for
+   each, pointing to the service’s `…onrender.com` name. Render issues the HTTPS certificates
+   itself.
+4. Open the API service’s **Shell** and continue with § 4 (the administrator, `set_kosovo_zone`,
+   the restaurant’s details), then § 7.
+
+Behind Render’s load balancer, HTTPS ends at Render. The Blueprint therefore sets
+`DJANGO_TRUST_PROXY_SSL_HEADER=true` and `DJANGO_NUM_PROXIES=1`. Once the API is live, check it:
+
+* Both `https://api.<domain>/healthz` and `https://admin.<domain>/healthz` respond with HTTP 200.
+* `http://api.<domain>/` redirects to HTTPS.
+* The administrator can sign in to the desk.
+
+Render can probe the desk’s `/healthz` over HTTP. The sign-in page and staff API require HTTPS
+when accessed from another computer.

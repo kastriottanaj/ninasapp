@@ -210,4 +210,7 @@ def test_search_finds_orders_by_number_guest_and_dish(seeded, guest, admin_clien
     number, _ = place_9_euro_order(guest, seeded)
     for q in (str(number), f"#{number}", "arta", "burger", "Garibaldi"):
         assert [o["number"] for o in admin_client.get("/api/v1/staff/orders", {"q": q}).json()] == [number], q
-    assert admin_client.get("/api/v1/staff/orders", {"q": "nobody"}).json() == []
+    for q in ("nobody", "²", "9" * 4301):
+        response = admin_client.get("/api/v1/staff/orders", {"q": q})
+        assert response.status_code == 200
+        assert response.json() == []

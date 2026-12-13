@@ -1,0 +1,137 @@
+# Render Blueprint for Nina's production: the API (Django), the restaurant desk (Next.js), a
+# PostgreSQL database and a daily clean-up job, all in Frankfurt (closest to Kosovo).
+#
+# Create it in the Render dashboard: New → Blueprint → this repository. Render then asks for every
+# value marked `sync: false`. No secret is stored in this file; Render generates the Django secret
+# key. Steps and the values to enter: docs/deploy.md § 9 (Render).
+#
+# Monthly cost at these plans (Render's prices, 13 December 2026): API $7, desk $7, database $6,
+# clean-up job about $1. The custom domains and TLS certificates are included.
+
+envVarGroups:
+  - name: ninas-api-settings
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      # Render's load balancer ends HTTPS and forwards the request, so Django reads the original
+      # scheme and client address from its forwarded headers (one proxy hop).
+      - key: DJANGO_TRUST_PROXY_SSL_HEADER
+        value: "true"
+      - key: DJANGO_NUM_PROXIES
+        value: "1"
+      - key: NINAS_GUEST_DATA_RETENTION_DAYS
+        value: "90"
+      - key: NINAS_INBOX_RETENTION_DAYS
+        value: "365"
+
+services:
+  - type: web
+    name: ninas-api
+    runtime: python
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: services/api
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2 --timeout 30
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - services/api/**
+    envVars:
+      - fromGroup: ninas-api-settings
+      # The API's own host names, e.g. api.ninas-ks.com,ninas-api.onrender.com
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      # The desk's origin, e.g. https://admin.ninas-ks.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ninas-db
+          property: connectionString
+      # Messaging: leave empty until each account is connected (docs/inbox.md § Connecting a channel).
+      - key: INSTAGRAM_APP_SECRET
+        sync: false
+      - key: INSTAGRAM_VERIFY_TOKEN
+        sync: false
+      - key: INSTAGRAM_ACCOUNT_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_BUSINESS_ACCOUNT_ID
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: VIBER_AUTH_TOKEN
+        sync: false
+
+  - type: web
+    name: ninas-desk
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: apps/desk
+    buildCommand: npm ci && npm run build
+    startCommand: npm start -- --port $PORT
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - apps/desk/**
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # The API's public address, e.g. https://api.ninas-ks.com (used at build and at run time)
+      - key: NINAS_API_ORIGIN
+        sync: false
+      # The map tiles' address from a provider with a usage agreement (fixed at build time)
+      - key: NEXT_PUBLIC_MAP_TILE_URL
+        sync: false
+      - key: NEXT_PUBLIC_MAP_ATTRIBUTION
+        sync: false
+
+  - type: cron
+    name: ninas-daily
+    runtime: python
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: services/api
+    # 02:00 UTC, 03:00 in Kosovo in winter: retention and expired sessions.
+    schedule: "0 2 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      python manage.py purge_guest_data &&
+      python manage.py purge_webhook_deliveries &&
+      python manage.py purge_inbox &&
+      python manage.py clearsessions
+    envVars:
+      - fromGroup: ninas-api-settings
+      # Django needs these production settings when running the retention job.
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: ""
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ninas-db
+          property: connectionString
+
+databases:
+  - name: ninas-db
+    region: frankfurt
+    plan: 0.1c-256mb
+    postgresMajorVersion: "16"
+    databaseName: ninas
+    user: ninas
+    # Reachable only from Nina's own services on Render, never from the internet.
+    ipAllowList: []

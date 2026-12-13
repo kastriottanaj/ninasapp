@@ -161,8 +161,13 @@ class StaffOrderListView(APIView):
                 | Q(customer_phone__icontains=q)
                 | Q(lines__name__icontains=q)
             )
-            if q.isdigit():
-                match |= Q(number=int(q))
+            if q.isdecimal():
+                try:
+                    number = int(q)
+                except ValueError:
+                    pass
+                else:
+                    match |= Q(number=number)
             qs = qs.filter(match).distinct()
         return Response(StaffOrderSerializer(qs[:200], many=True).data)
 

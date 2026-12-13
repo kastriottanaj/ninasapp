@@ -5,6 +5,9 @@ import type { NextConfig } from 'next';
 const API_ORIGIN = process.env.NINAS_API_ORIGIN ?? 'http://127.0.0.1:8000';
 
 const nextConfig: NextConfig = {
+  // Development only: other devices on the Wi-Fi (a tablet, a phone) open the dev server by this
+  // computer's address, e.g. NINAS_DEV_HOSTS=192.168.1.11 npm run dev. Production builds ignore it.
+  allowedDevOrigins: (process.env.NINAS_DEV_HOSTS ?? '').split(',').map((host) => host.trim()).filter(Boolean),
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,

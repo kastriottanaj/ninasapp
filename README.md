@@ -96,12 +96,15 @@ If a code change does not show up in the app, restart Metro with `npx expo start
 Without [Watchman](https://facebook.github.io/watchman/) (`brew install watchman`), Metro on this
 Mac sometimes misses changed files.
 
-To use the desk from another computer on the same Wi-Fi, open `http://<this-computer’s-IP>:3000`.
-First add that address to the API’s trusted origins in `services/api/.env`, then restart the
-API. Otherwise sign-in is refused (CSRF origin check):
+To use the desk from a tablet or another computer on the same Wi-Fi, open
+`http://<this-computer’s-IP>:3000` there (for example `http://192.168.1.11:3000`), then use the
+browser’s **Add to Home Screen** to get an app icon. Two settings first, or sign-in fails:
 
 ```bash
-DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.20:3000
+# services/api/.env: trust that address, then restart the API
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.11:3000
+# start the desk allowing it (Next.js blocks other devices in development otherwise)
+cd apps/desk && NINAS_DEV_HOSTS=192.168.1.11 npm run dev
 ```
 
 ### Customer app on a simulator or emulator

@@ -4,6 +4,8 @@ Before a production release the owner must confirm the menu, prices, kitchen add
 boundaries, fees and opening hours (see docs/owner-checklist.md).
 """
 
+from ninas.catalog.kosovo import KOSOVO
+
 CATEGORIES = [("pizza", "Pizza", 10), ("burger", "Burger", 20), ("wrap", "Wrap", 30)]
 
 MENU = [
@@ -24,7 +26,8 @@ QENDER = [
 PERIFERI = [
     [42.7000, 21.1100], [42.7000, 21.2200], [42.6250, 21.2200], [42.6250, 21.1100],
 ]
-ZONES = [("Qendër", 150, QENDER, 10), ("Periferi", 250, PERIFERI, 20)]
+# The rest of Kosovo comes after Qendër and Periferi. Its fee is a placeholder for the owner to set.
+ZONES = [("Qendër", 150, QENDER, 10), ("Periferi", 250, PERIFERI, 20), ("Kosovë", 250, KOSOVO, 30)]
 
 # Placeholder pickup point for QA (central Prishtina). NOT the confirmed kitchen address.
 PICKUP = {
@@ -49,4 +52,4 @@ CONTACT = {
 # QA addresses used by tests and the demo flow (fictional guests).
 SAMPLE_QENDER = {"lat": 42.6583, "lng": 21.1581, "address_line": "Rr. Garibaldi, 12"}
 SAMPLE_PERIFERI = {"lat": 42.6420, "lng": 21.1900, "address_line": "Rr. Shembull, 40"}
-SAMPLE_OUT_OF_RANGE = {"lat": 42.6000, "lng": 21.0500, "address_line": "Rr. Larg, 1"}
+SAMPLE_OUT_OF_RANGE = {"lat": 41.9973, "lng": 21.4280, "address_line": "Rr. Larg, 1"}  # Skopje, outside Kosovo

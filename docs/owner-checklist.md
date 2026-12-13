@@ -6,7 +6,7 @@ owner before a public release. Nothing here has been bought, registered or submi
 ## Business data
 
 - [ ] **Kitchen address and pickup point.** The pickup point is a placeholder: “Prishtinë (adresa e lokalit – demo)”, 42.6629, 21.1655.
-- [ ] **Delivery zones.** Boundaries and fees. Qendër 1,50 € and Periferi 2,50 € exist only in the demo seed. The polygons are rough shapes around Prishtina.
+- [ ] **Delivery zones.** Boundaries and fees. The demo seed has Qendër 1,50 € and Periferi 2,50 € (rough shapes around Prishtina), then **Kosovë**, which covers the rest of the country at a placeholder 2,50 €. A pin outside Kosovo is refused, with pickup offered. On the production server, `python manage.py set_kosovo_zone --fee <euros>` creates the all-Kosovo zone. Change fees in Django admin → Delivery zones.
 - [ ] **Opening hours and estimates.** The demo uses 30–40 min for delivery and 15–20 min for pickup.
 - [ ] **Menu.** Final dishes, descriptions, prices and categories. The five seeded dishes are from the prototype. The administrator enters and changes them on the desk under **Menu**; the app shows each change within about a minute, with no app update.
 - [ ] **Photography.** A photo for each dish, uploaded on the desk under **Menu** (JPEG, PNG or WebP, up to 10 MB; location and camera details are removed). The demo dishes use the prototype’s photos from `design/food`, about 180 px wide, until real ones are uploaded: confirm the rights to anything kept, and retake the store screenshots afterwards.

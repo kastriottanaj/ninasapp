@@ -61,7 +61,7 @@ python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env                      # then put a long random value in DJANGO_SECRET_KEY
 python manage.py migrate
-python manage.py seed_demo                # demo menu, zones, pickup point and contact details (dev only)
+python manage.py seed_demo                # demo menu, zones (Prishtina, then all of Kosovo), pickup and contacts (dev only)
 python manage.py load_inbox_fixtures      # five sample conversations for the desk inbox (dev only)
 
 # First desk admin. There is no public sign-up. The password is read from an env var, never typed into argv.

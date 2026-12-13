@@ -93,3 +93,54 @@ def test_boundary_handling_is_deterministic(seeded):
     lat, lng = demo_seed.QENDER[0]
     zones = DeliveryZone.objects.filter(is_active=True)
     assert first_matching_zone(zones, lat, lng).name == "Qendër"
+
+
+# ── All of Kosovo ────────────────────────────────────────────────────────────────────────────
+
+KOSOVO_TOWNS = {
+    "Prizren": (42.2139, 20.7397),
+    "Pejë": (42.6593, 20.2883),
+    "Gjakovë": (42.3803, 20.4308),
+    "Mitrovicë": (42.8914, 20.8660),
+    "Ferizaj": (42.3702, 21.1553),
+    "Gjilan": (42.4635, 21.4694),
+    "Dragash": (42.0625, 20.6533),
+}
+OUTSIDE = {"Skopje": (41.9973, 21.4280), "Tirana": (41.3275, 19.8187), "Niš": (43.3209, 21.8958), "Kukës": (42.0769, 20.4219)}
+
+
+@pytest.mark.parametrize("town", sorted(KOSOVO_TOWNS))
+def test_every_town_in_kosovo_gets_a_delivery_quote(seeded, guest, town):
+    lat, lng = KOSOVO_TOWNS[town]
+    q = quote(guest, two_dishes(seeded), destination={"lat": lat, "lng": lng, "address_line": town})
+    assert q["eligible"], q["problems"]
+    assert (q["zone_name"], q["delivery_cents"], q["total_cents"]) == ("Kosovë", 250, 1000)
+
+
+@pytest.mark.parametrize("place", sorted(OUTSIDE))
+def test_places_outside_kosovo_stay_out_of_range(seeded, guest, place):
+    lat, lng = OUTSIDE[place]
+    q = quote(guest, two_dishes(seeded), destination={"lat": lat, "lng": lng, "address_line": place})
+    assert not q["eligible"] and [p["code"] for p in q["problems"]] == ["out_of_zone"]
+
+
+def test_the_city_centre_keeps_its_own_fee_inside_kosovo(seeded, guest):
+    q = quote(guest, two_dishes(seeded), destination=demo_seed.SAMPLE_QENDER)
+    assert (q["zone_name"], q["delivery_cents"]) == ("Qendër", 150)
+
+
+def test_set_kosovo_zone_creates_then_updates_the_fee(db):
+    from io import StringIO
+
+    from django.core.management import CommandError, call_command
+
+    from ninas.catalog.models import DeliveryZone
+
+    call_command("set_kosovo_zone", "--fee", "3,00", stdout=StringIO())
+    zone = DeliveryZone.objects.get(name="Kosovë")
+    assert (zone.fee_cents, zone.priority, zone.is_active, len(zone.polygon)) == (300, 100, True, 270)
+    call_command("set_kosovo_zone", "--fee", "2.50", "--priority", "40", stdout=StringIO())
+    zone.refresh_from_db()
+    assert (zone.fee_cents, zone.priority) == (250, 40) and DeliveryZone.objects.filter(name="Kosovë").count() == 1
+    with pytest.raises(CommandError):
+        call_command("set_kosovo_zone", "--fee", "free", stdout=StringIO())

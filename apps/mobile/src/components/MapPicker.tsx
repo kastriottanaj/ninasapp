@@ -19,7 +19,7 @@ const TILE_HEADERS = Platform.OS === 'web' ? undefined : { 'User-Agent': 'NinasC
 const OVERSCAN = 256;
 const NUDGE_PX = 40;
 
-export const MIN_ZOOM = 12;
+export const MIN_ZOOM = 8; // all of Kosovo fits on a phone screen at this zoom
 export const MAX_ZOOM = 18;
 
 export function MapPicker({

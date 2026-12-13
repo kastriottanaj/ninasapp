@@ -119,6 +119,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         // The app never reads or writes shared storage.
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
+        // expo-secure-store adds these for fingerprint-protected items, which the app never uses.
+        'android.permission.USE_BIOMETRIC',
+        'android.permission.USE_FINGERPRINT',
       ],
       predictiveBackGestureEnabled: false,
       allowBackup: false, // guest receipt tokens stay on this device

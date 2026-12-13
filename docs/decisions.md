@@ -63,6 +63,12 @@ exactly: cream background, forest active colour, bold label, count badge.
   missing. A production build also stops on plain HTTP or on OpenStreetMap’s public tiles. EAS
   keeps the build numbers. The development launcher (`expo-dev-client`) exists only in debug
   builds. Details are in `builds.md`.
+* **Delivery area.** Zones are polygons checked in priority order: Qendër and Periferi around
+  Prishtina, then Kosovë, which follows Kosovo’s border (Natural Earth, 1:10m, public domain). It
+  is accurate to a few hundred metres, so a pin within a few hundred metres of the border can
+  fall on either side. A pin outside Kosovo gets “outside the delivery zone” and the pickup offer.
+  The map zooms out to the whole country (zoom 8), so a guest elsewhere in Kosovo can find their
+  town by hand.
 * **Menu data.** Categories are rows the desk edits, not a fixed list in code, and the app draws
   its category chips from the menu it receives. Dish photos are uploaded on the desk, checked
   and re-encoded as JPEG without metadata (no location or camera details), and stored in the

@@ -151,9 +151,16 @@ try {
   await shot(guest, '04-gps-refuzuar');
   ok('GPS permission denied → the guest is told to place the pin by hand');
 
-  // Out of range first: zoom out and drag far west of Prishtina.
-  for (let i = 0; i < 3; i++) await tap(guest, 'Zvogëlo hartën');
-  await dragMap(guest, 260, 0);
+  // Out of range first: the zones cover all of Kosovo, so zoom out and drag the pin west until
+  // it crosses the border (about 120 km at the widest zoom).
+  for (let i = 0; i < 7; i++) {
+    await tap(guest, 'Zvogëlo hartën');
+    await sleep(300);
+  }
+  for (let i = 0; i < 8 && !(await hasText(guest, 'jashtë zonës së dërgesës')); i++) {
+    await dragMap(guest, 260, 0);
+    await sleep(1500); // the server prices the new pin
+  }
   await waitText(guest, 'jashtë zonës së dërgesës', 20000);
   await waitText(guest, 'Merr në lokal');
   await shot(guest, '05-jashte-zones');

@@ -83,7 +83,9 @@ is exempt from the HTTPS redirect, so an internal plain-HTTP check works.
    * **Privacy and support pages**: the legal business name, the business address, the
      contact email and the contact phone.
 
-   Then enter the delivery zones (**Delivery zones**).
+   Then enter the delivery zones (**Delivery zones**). To deliver anywhere in Kosovo, run
+   `python manage.py set_kosovo_zone --fee <euros>`. It adds one zone with Kosovo’s border, checked
+   after smaller zones such as a city centre with its own fee.
 
    The menu itself is edited on the desk, under **Menu**: dishes, prices, photos and categories.
    Production starts with an empty menu, because `seed_demo` refuses to run there.

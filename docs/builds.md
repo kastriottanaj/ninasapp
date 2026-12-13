@@ -317,7 +317,7 @@ listing exists yet.
 | Check | Result | Evidence or blocker |
 | --- | --- | --- |
 | Expo config, all three variants | ✅ Ran | Names, identifiers, version 1.0.0, build 1 and version code 1 resolve. A preview build without an API address, a production build on plain HTTP, and a production build with OpenStreetMap tiles each stop with a clear error. `expo-doctor`: 20 of 20 checks pass |
-| Production native projects (`expo prebuild`) | ✅ Ran | **iOS:** bundle ID `com.ninas.customer`, link scheme `ninas` only, no arbitrary HTTP loads. The development launcher adds two local-network entries; its build step removes them from release builds. **Android:** fine and coarse location, internet and vibrate only. No background location, microphone, overlay or storage. Plain HTTP and backups are off; targetSdk 36 |
+| Production native projects (`expo prebuild`) | ✅ Ran | **iOS:** bundle ID `com.ninas.customer`, link scheme `ninas` only, no arbitrary HTTP loads. The development launcher adds two local-network entries; its build step removes them from release builds. **Android:** the app’s own manifest asks for fine and coarse location, internet and vibrate; the libraries add network state. No background location, microphone, overlay or storage. The EAS-built APK showed that expo-secure-store also adds fingerprint and biometric permissions, now blocked in `app.config.ts`. Plain HTTP and backups are off; targetSdk 36 |
 | Release JavaScript for Android and iOS (`npx expo export`, preview settings) | ✅ Ran | Both platforms compile to Hermes bytecode (3.1 MB each), the bundles an APK, AAB or IPA embeds. The preview API address is built in. No secret or admin credential is in either bundle |
 | iOS simulator, development build | ✅ Built and ran | `npx expo run:ios`: “Build Succeeded”, with the development launcher included. Rebuilt on 13 December with the in-app browser for the privacy and support pages. Installed on the iPhone 18 Pro Max and iPhone 18 Pro simulators; the app loads the menu from the local API |
 | iOS simulator, guest order of 9,00 € | ✅ 12 of 12 checks, on iPhone 18 Pro Max and on iPhone 18 Pro (13 December) | `npm run e2e:ios`, details below. The twelfth check opens the privacy policy and support links in the in-app browser |
@@ -325,12 +325,14 @@ listing exists yet.
 | iOS simulator, Release build of Nina’s Preview | ✅ Built and ran (13 December) | `npx expo run:ios --configuration Release` with `APP_VARIANT=preview`: “Build Succeeded”, 0 errors. The app embeds its JavaScript (`main.jsbundle`), has no development launcher, and opened on its own to show the menu from the local API. The same Release configuration a store build uses |
 | Production API, rehearsed locally | ✅ Ran (13 December) | Production settings on a new, empty database, served by gunicorn: migrations, `collectstatic`, the deploy check, `/healthz`, the menu, `/privacy/`, `/support/` and the Django admin. See [deploy.md](deploy.md) § 8 |
 | Desk, production build | ✅ Ran (13 December) | `npm run build` (Next.js) succeeded |
-| Physical iPhone | ❌ Not run | No iPhone connected, and no Apple ID team in Xcode |
+| Physical iPhone, Expo Go | ✅ Run by the developer (13 December) | The app ran in Expo Go (SDK 58) on the developer’s iPhone, against this Mac over Wi-Fi. A pin outside Prishtina showed “outside the delivery zone”, which led to the all-Kosovo zone |
+| Physical iPhone, Nina’s own build | ❌ Not run | Needs an Apple ID in Xcode and a cable (`npx expo run:ios --device`), or TestFlight |
 | iPhone ad hoc build | ❌ Not run | Needs the paid Apple Developer Program, an Expo account and registered iPhones |
 | TestFlight | ❌ Not run | Needs the Apple Developer Program, an App Store Connect record with the confirmed bundle ID, and the publisher’s approval to upload |
 | App Store release | ❌ Not run | All of the above, plus the publisher’s approval to submit a public release |
 | Android emulator | ❌ Not run | No JDK 17 or Android SDK here. The developer accepts the SDK licence |
-| Android preview APK on a phone | ❌ Not built | The same toolchain, or an Expo account for EAS Build |
+| Android preview APK, EAS Build | ✅ Built (13 December) | Built in Expo’s cloud on the free plan, for `com.ninas.customer.preview`, signed with a keystore EAS generated and holds. Its bundle carries the preview API address (`http://192.168.1.11:8000`) and no staff address. [Download](https://expo.dev/artifacts/eas/5lNJPKt1cZcMrWJwh4iS4KlqUZ39OSlnNUAVWwsXNMo.apk) (104 MB; anyone with the link can download it) |
+| Android preview APK on a phone | ⏳ Developer to install | No Android phone here. The phone must be on the same Wi-Fi as this Mac |
 | Android production AAB | ❌ Not built | Needs the signing decision (section 4), plus an Expo account or the local toolchain |
 | Google Play internal testing | ❌ Not run | Needs a Play developer account (US$25), the app in the Play Console, a service-account key for `eas submit`, and the publisher’s approval |
 

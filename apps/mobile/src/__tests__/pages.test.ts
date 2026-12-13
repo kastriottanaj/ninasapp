@@ -37,7 +37,7 @@ describe('public pages (privacy policy and support)', () => {
 describe('calling the restaurant', () => {
   it('opens the phone app with the number', () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    callRestaurant('+38348111011');
-    expect(openURL).toHaveBeenCalledWith('tel:+38348111011');
+    callRestaurant('+38344123456');
+    expect(openURL).toHaveBeenCalledWith('tel:+38344123456');
   });
 });

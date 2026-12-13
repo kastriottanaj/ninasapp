@@ -15,7 +15,7 @@ export function publicPageUrl(page: PublicPage, base: string = apiBaseUrl()): st
   return `${base.replace(/\/$/, '')}/${page}/`;
 }
 
-/** Opens the phone app, ready to call the restaurant (number in E.164, e.g. +38348111011). */
+/** Opens the phone app, ready to call the restaurant (number in E.164, e.g. +38344123456). */
 export function callRestaurant(e164: string): void {
   Linking.openURL(`tel:${e164}`).catch(() => undefined);
 }

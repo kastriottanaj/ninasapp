@@ -5,7 +5,7 @@ owner before a public release. Nothing here has been bought, registered or submi
 
 ## Business data
 
-- [ ] **Kitchen address and pickup point.** The owner gave the address and phone on 13 December 2026. They are entered in Restaurant settings on the development server, not in Git, and the app shows them at the end of Kreu and on the receipt. Enter the same details on the production server. Still needed: the exact pickup pin (it is set to the centre of the town), the legal business name and a contact email.
+- [ ] **Kitchen address and pickup point.** The owner gave the address and phone on 13 December 2026. They are entered in Restaurant settings on the development server, and the app shows them at the end of Kreu and on the receipt. Enter the same details on the production server. Still needed: the exact pickup pin (it is set to the centre of the town), the legal business name and a contact email.
 - [ ] **Delivery zones.** Boundaries and fees. The demo seed has Qendër 1,50 € and Periferi 2,50 € (rough shapes around Prishtina), then **Kosovë**, which covers the rest of the country at a placeholder 2,50 €. A pin outside Kosovo is refused, with pickup offered. On the production server, `python manage.py set_kosovo_zone --fee <euros>` creates the all-Kosovo zone. Change fees in Django admin → Delivery zones.
 - [ ] **Opening hours and estimates.** The demo uses 30–40 min for delivery and 15–20 min for pickup.
 - [ ] **Menu.** Final dishes, descriptions, prices and categories. The five seeded dishes are from the prototype. The administrator enters and changes them on the desk under **Menu**; the app shows each change within about a minute, with no app update.

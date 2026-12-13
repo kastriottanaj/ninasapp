@@ -142,5 +142,14 @@ def test_set_kosovo_zone_creates_then_updates_the_fee(db):
     call_command("set_kosovo_zone", "--fee", "2.50", "--priority", "40", stdout=StringIO())
     zone.refresh_from_db()
     assert (zone.fee_cents, zone.priority) == (250, 40) and DeliveryZone.objects.filter(name="Kosovë").count() == 1
-    with pytest.raises(CommandError):
-        call_command("set_kosovo_zone", "--fee", "free", stdout=StringIO())
+    for args in (
+        ("--fee", "free"),
+        ("--fee", "2.555"),
+        ("--fee", "NaN"),
+        ("--fee", "0", "--name", " "),
+        ("--fee", "0", "--priority", "-1"),
+    ):
+        with pytest.raises(CommandError):
+            call_command("set_kosovo_zone", *args, stdout=StringIO())
+    zone.refresh_from_db()
+    assert (zone.fee_cents, zone.priority) == (250, 40) and DeliveryZone.objects.count() == 1

@@ -86,7 +86,7 @@ Three terminals:
 cd services/api && . .venv/bin/activate && python manage.py runserver 0.0.0.0:8000
 
 # 2. Restaurant desk → http://localhost:3000 (sign in as the admin created above)
-cd apps/desk && npm run dev
+cd apps/desk && npm run dev -- --hostname 127.0.0.1
 
 # 3. Customer app (Metro bundler)
 cd apps/mobile && npx expo start
@@ -96,16 +96,28 @@ If a code change does not show up in the app, restart Metro with `npx expo start
 Without [Watchman](https://facebook.github.io/watchman/) (`brew install watchman`), Metro on this
 Mac sometimes misses changed files.
 
-To use the desk from a tablet or another computer on the same Wi-Fi, open
-`http://<this-computer’s-IP>:3000` there (for example `http://192.168.1.11:3000`), then use the
-browser’s **Add to Home Screen** to get an app icon. Two settings first, or sign-in fails:
+To use the desk from a tablet on the same Wi-Fi, connect over HTTPS with a certificate that
+includes this computer’s LAN IP. For example, with mkcert installed, run
+`mkcert -cert-file desk-cert.pem -key-file desk-key.pem 192.168.1.11 localhost 127.0.0.1` in a
+directory outside the checkout. Install and trust the issuing CA certificate on the tablet.
+Then set these values in `services/api/.env` and restart the API.
+
+```dotenv
+DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost:3000,https://127.0.0.1:3000,https://192.168.1.11:3000
+DJANGO_DEV_SECURE_COOKIES=true
+```
+
+Start the desk with the certificate and key you created.
 
 ```bash
-# services/api/.env: trust that address, then restart the API
-DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.11:3000
-# start the desk allowing it (Next.js blocks other devices in development otherwise)
-cd apps/desk && NINAS_DEV_HOSTS=192.168.1.11 npm run dev
+cd apps/desk
+NINAS_DEV_HOSTS=192.168.1.11 npm run dev -- --hostname 0.0.0.0 --experimental-https \
+  --experimental-https-key /path/to/desk-key.pem --experimental-https-cert /path/to/desk-cert.pem
 ```
+
+Open `https://192.168.1.11:3000` on the tablet and use **Add to Home Screen** if you want an app
+icon. Use the actual LAN IP in all three steps. For HTTP development on localhost, restore the
+default CSRF origins and remove `DJANGO_DEV_SECURE_COOKIES` from `.env`.
 
 ### Customer app on a simulator or emulator
 

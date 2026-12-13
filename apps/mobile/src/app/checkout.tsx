@@ -29,7 +29,9 @@ export default function CheckoutScreen() {
   const clearCart = useCart((s) => s.clear);
   const { data: menu } = useMenu();
   const index = useMenuIndex();
-  const quote = useQuote(useQuoteRequest());
+  const quoteRequest = useQuoteRequest();
+  const requestKey = JSON.stringify(quoteRequest);
+  const quote = useQuote(quoteRequest);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -37,7 +39,7 @@ export default function CheckoutScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const [revisedState, setRevised] = useState<{ base: string; quote: Quote; previousTotal: number } | null>(null);
+  const [revisedState, setRevised] = useState<{ requestKey: string; quote: Quote; previousTotal: number } | null>(null);
   const [unsent, setUnsent] = useState(false);
 
   const placed = (result: PlaceOrderResult) => {
@@ -70,8 +72,8 @@ export default function CheckoutScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A revision only applies to the quote it revised: changing the cart or address drops it.
-  const revised = revisedState && revisedState.base === quote.data?.id ? revisedState : null;
+  // Keep an explicit price confirmation when polling refreshes the same cart or address.
+  const revised = revisedState?.requestKey === requestKey ? revisedState : null;
   const shown = revised?.quote ?? quote.data;
   const validate = () => {
     const next: Errors = {};
@@ -93,7 +95,7 @@ export default function CheckoutScreen() {
       if (result.kind === 'placed') {
         placed(result);
       } else if (result.kind === 'revised') {
-        setRevised({ base: quote.data?.id ?? '', quote: result.quote, previousTotal: result.previousTotal });
+        setRevised({ requestKey, quote: result.quote, previousTotal: result.previousTotal });
       } else if (result.kind === 'not_eligible') {
         setRevised(null);
         setFailure([sq.checkout.notEligible, ...problemMessages(result.quote?.problems ?? [], index)].join(' '));

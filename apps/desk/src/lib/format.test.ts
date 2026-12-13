@@ -33,6 +33,8 @@ describe('price field', () => {
     expect(parseEuro('4,50')).toBe(450);
     expect(parseEuro(' 12,99 € ')).toBe(1299);
     expect(parseEuro('0')).toBeNull();
+    expect(parseEuro(euroInput(0), { allowZero: true })).toBe(0);
+    expect(parseEuro('0,00 €', { allowZero: true })).toBe(0);
     expect(parseEuro('4.505')).toBeNull();
     expect(parseEuro('abc')).toBeNull();
     expect(parseEuro('')).toBeNull();

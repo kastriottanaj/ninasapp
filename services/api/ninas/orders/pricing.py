@@ -108,8 +108,8 @@ def price(fulfillment: str, items: list[dict], destination: Destination | None) 
     elif destination is None:
         result.problems.append({"code": ProblemCode.DESTINATION_REQUIRED})
     else:
-        zone = first_matching_zone(DeliveryZone.objects.filter(is_active=True), destination.lat, destination.lng)
-        if zone is None:
+        zone = first_matching_zone(DeliveryZone.objects.all(), destination.lat, destination.lng)
+        if zone is None or not zone.is_active:
             result.problems.append({"code": ProblemCode.OUT_OF_ZONE})
         else:
             result.zone = zone

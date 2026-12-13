@@ -132,7 +132,7 @@ def place_order(
                 address_details=quote.address_details,
                 lat=quote.lat,
                 lng=quote.lng,
-                zone_name=quote.zone_name,
+                zone_name=fresh.zone.name if fresh.zone else "",
                 food_cents=fresh.food_cents,
                 delivery_cents=fresh.delivery_cents or 0,
                 total_cents=fresh.total_cents,

@@ -44,3 +44,14 @@ def test_only_development_settings_install_it():
     settings_dir = Path(__file__).resolve().parents[1] / "config" / "settings"
     users = sorted(p.name for p in settings_dir.glob("*.py") if CORS in p.read_text())
     assert users == ["development.py"]
+
+
+@pytest.mark.django_db
+def test_plaintext_lan_requests_can_reach_guest_menu_but_not_staff_routes(client, seeded):
+    lan = {"REMOTE_ADDR": "192.0.2.44"}
+    for path in ("/api/v1/staff/csrf", "/django-admin/login/"):
+        response = client.get(path, **lan)
+        assert response.status_code == 403
+        assert response["Cache-Control"] == "no-store"
+    assert client.get("/api/v1/menu", **lan).status_code == 200
+    assert client.get("/api/v1/staff/csrf").status_code == 200

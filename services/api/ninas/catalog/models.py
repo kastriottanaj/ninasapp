@@ -80,8 +80,8 @@ class DeliveryZone(models.Model):
     """A delivery area with a fixed fee.
 
     Zones are evaluated in ascending ``priority`` (then id). The first zone whose closed polygon
-    contains the destination wins, so a point on the shared edge of Qendër and Periferi is always
-    priced as the higher-priority zone. Customers never choose a zone: it is derived from the pin.
+    contains the destination determines delivery availability and the fee. A disabled first match
+    blocks delivery there. Customers' pins determine the zone.
     """
 
     name = models.CharField(max_length=60)

@@ -7,6 +7,7 @@ import pytest
 from django.utils import timezone
 
 from ninas.catalog import demo_seed
+from ninas.catalog.models import DeliveryZone
 from ninas.orders.models import Order, Quote
 
 from .conftest import new_token, quote, submit, two_dishes
@@ -28,6 +29,14 @@ def test_guest_places_the_9_00_order_without_an_account(seeded, guest):
     assert order.customer_phone == "+38344123456" and order.note == "Hyrja B"
     assert [ln.name for ln in order.lines.all()] == ["Pizza Nina’s", "Nina’s Burger"]
     assert token not in order.guest_token_hash  # only a hash is stored
+
+
+def test_unchanged_fee_uses_the_current_zone_name_on_the_receipt(seeded, guest):
+    q = quote(guest, two_dishes(seeded))
+    DeliveryZone.objects.filter(name=q["zone_name"]).update(name="Qendër e re")
+    response, _, _ = submit(guest, q["id"])
+    assert response.status_code == 201
+    assert response.json()["destination"]["zone_name"] == "Qendër e re"
 
 
 def test_retry_after_timeout_returns_the_original_order_and_one_record(seeded, guest):

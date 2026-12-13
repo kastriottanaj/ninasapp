@@ -1,4 +1,5 @@
 import { focusManager, keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { AppState, Platform } from 'react-native';
 
@@ -68,12 +69,14 @@ export function useQuoteRequest(): QuoteRequest | null {
 
 /** Re-quotes whenever the cart, address, pin or fulfilment changes. */
 export function useQuote(request: QuoteRequest | null, enabled = true) {
+  const focused = useIsFocused();
   return useQuery({
     queryKey: ['quote', request],
     queryFn: () => createQuote(request!),
     enabled: enabled && request !== null,
     placeholderData: keepPreviousData,
-    staleTime: 4 * 60_000,
+    staleTime: 30_000,
+    refetchInterval: focused && request?.fulfillment === 'delivery' && request.destination ? 30_000 : false,
     retry: 1,
   });
 }

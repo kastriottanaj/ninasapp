@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 // every endpoint, so this is defence in depth, not the only check.
 const API_ORIGIN = process.env.NINAS_API_ORIGIN ?? 'http://127.0.0.1:8000';
 const SESSION_COOKIE = 'ninas_desk_session';
+const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
 
 async function isDeskAdmin(request: NextRequest): Promise<boolean> {
   if (!request.cookies.has(SESSION_COOKIE)) return false;
@@ -20,7 +21,16 @@ async function isDeskAdmin(request: NextRequest): Promise<boolean> {
 }
 
 export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, protocol, search } = request.nextUrl;
+  if (protocol !== 'https:' && !LOOPBACK_HOST.test(request.headers.get('host') ?? '')) {
+    return new NextResponse('Open the restaurant desk over HTTPS.', {
+      status: 403,
+      headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+  if (pathname === '/api/v1/staff' || pathname.startsWith('/api/v1/staff/')) {
+    return NextResponse.next();
+  }
   const signedIn = await isDeskAdmin(request);
 
   if (pathname === '/login') {
@@ -40,6 +50,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the API (protected by Django itself) and static build assets.
-  matcher: ['/((?!api/|_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!api/|_next/static|_next/image|favicon.ico).*)', '/api/v1/staff/:path*'],
 };

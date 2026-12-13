@@ -247,6 +247,11 @@ def test_free_delivery_and_a_zone_switched_off(seeded, admin_client, guest):
     admin_client.patch(f"/api/v1/staff/zones/{qender.id}", {"fee_cents": 0}, format="json")
     q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=demo_seed.SAMPLE_QENDER)
     assert (q["zone_name"], q["delivery_cents"]) == ("Qendër", 0)
+    admin_client.patch(f"/api/v1/staff/zones/{qender.id}", {"is_active": False}, format="json")
+    q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=demo_seed.SAMPLE_QENDER)
+    assert not q["eligible"] and [p["code"] for p in q["problems"]] == ["out_of_zone"]
+    q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=PRIZREN)
+    assert q["eligible"] and q["zone_name"] == "Kosovë"
     kosove = DeliveryZone.objects.get(name="Kosovë")
     admin_client.patch(f"/api/v1/staff/zones/{kosove.id}", {"is_active": False}, format="json")
     q = quote(guest, cart(seeded, **{"pizza-ninas": 1}), destination=PRIZREN)

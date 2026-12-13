@@ -377,13 +377,24 @@ try {
   await desk.goto(`${DESK}/menu`, { waitUntil: 'networkidle2' });
   await clickText(desk, 'button', 'Delivery fees');
   const oldFee = await (await desk.waitForSelector('dialog.feesmodal input[aria-label="Delivery fee for Kosovë in euros"]')).evaluate((i) => i.value);
-  await setFee('3,00');
-  await expectFee('Kosovë 300');
-  await shot(desk, '08-desk-tarifat');
-  await setFee(oldFee);
+  const qenderName = 'dialog.feesmodal input[aria-label="Name of Qendër"]';
+  await desk.type(qenderName, ' draft');
+  const draftName = await desk.$eval(qenderName, (input) => input.value);
+  try {
+    await setFee('0,00');
+    await expectFee('Kosovë 0');
+    await setFee('3,00');
+    await expectFee('Kosovë 300');
+    if (await desk.$eval(qenderName, (input) => input.value) !== draftName) {
+      throw new Error('Saving the Kosovë row discarded the unsaved Qendër edits');
+    }
+    await shot(desk, '08-desk-tarifat');
+  } finally {
+    await setFee(oldFee);
+  }
   await expectFee(`Kosovë ${Math.round(Number(oldFee) * 100)}`);
   await desk.click('dialog.feesmodal button[aria-label="Close delivery fees"]');
-  ok(`Delivery fees on the desk: Kosovë changed from €${oldFee} to €3.00 priced a Prizren delivery at €3.00 at once, then went back`);
+  ok('Delivery fee changes reached new Prizren quotes, including a free fee, and preserved the draft for another zone');
 
   // ── Orders and messages together ─────────────────────────────────────────────────────────
   await desk.goto(`${DESK}/orders`, { waitUntil: 'networkidle2' });

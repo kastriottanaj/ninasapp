@@ -50,11 +50,11 @@ export function phone(e164: string): string {
 }
 
 /** The price field: "4", "4.5", "4,50" or "4,50 €" → 450 cents. Anything else → null. */
-export function parseEuro(text: string): number | null {
+export function parseEuro(text: string, { allowZero = false } = {}): number | null {
   const clean = text.replace(/€/g, '').replace(/\s/g, '').replace(',', '.');
   if (!/^\d{1,4}(\.\d{1,2})?$/.test(clean)) return null;
   const cents = Math.round(Number(clean) * 100);
-  return cents > 0 ? cents : null;
+  return cents > 0 || allowZero ? cents : null;
 }
 
 /** 450 → "4.50", for the price field. */

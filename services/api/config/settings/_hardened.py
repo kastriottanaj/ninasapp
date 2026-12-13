@@ -1,10 +1,16 @@
 """Hardening shared by staging and production. Secrets must come from the environment."""
 
+from django.core.exceptions import ImproperlyConfigured
+
 from .base import *  # noqa: F401,F403
-from .base import MIDDLEWARE, NINAS, REST_FRAMEWORK, env
+from .base import DATABASE_CONNECTION_OPTIONS, MIDDLEWARE, NINAS, REST_FRAMEWORK, env
 
 DEBUG = False
-SECRET_KEY = env("DJANGO_SECRET_KEY")  # required: startup fails without it
+SECRET_KEY = env("DJANGO_SECRET_KEY")
+database_url = env("DATABASE_URL")
+if not database_url.strip():
+    raise ImproperlyConfigured("DATABASE_URL must be set")
+DATABASES = {"default": env.db_url_config(database_url) | DATABASE_CONNECTION_OPTIONS}
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS")
 SECURE_PROXY_SSL_HEADER = (

@@ -1,3 +1,30 @@
+from ipaddress import ip_address
+
+from django.http import HttpResponseForbidden
+
+
+class DevStaffTransportMiddleware:
+    """Keep staff routes off Django's plaintext LAN listener during local development."""
+
+    STAFF_PATHS = ("/api/v1/staff/", "/django-admin/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path_info.startswith(self.STAFF_PATHS) and not request.is_secure():
+            try:
+                address = ip_address(request.META.get("REMOTE_ADDR", ""))
+            except ValueError:
+                address = None
+            if address is None or not address.is_loopback:
+                return HttpResponseForbidden(
+                    "Open the restaurant desk over HTTPS.",
+                    headers={"Cache-Control": "no-store"},
+                )
+        return self.get_response(request)
+
+
 class NoStoreForPrivateApiMiddleware:
     """Keep orders, receipts, staff data and inbox content out of every shared cache."""
 

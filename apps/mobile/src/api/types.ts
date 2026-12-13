@@ -3,6 +3,7 @@ import type { components } from './schema';
 type S = components['schemas'];
 export type MenuItem = S['MenuItem'];
 export type MenuResponse = S['MenuResponse'];
+export type MenuCategory = S['MenuCategory'];
 export type Quote = S['Quote'];
 export type QuoteRequest = S['QuoteRequestRequest'];
 export type Problem = S['Problem'];

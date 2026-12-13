@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACTION_LABEL, coords, directionsUrl, money, phone } from './format';
+import { ACTION_LABEL, coords, directionsUrl, euroInput, money, parseEuro, phone } from './format';
 
 describe('desk formatting', () => {
   it('shows euro amounts the way the reference desk does', () => {
@@ -23,5 +23,19 @@ describe('desk formatting', () => {
     expect(ACTION_LABEL.preparing).toBe('Accept order');
     expect(ACTION_LABEL.ready).toBe('Mark as ready');
     expect(ACTION_LABEL.completed).toBe('Complete order');
+  });
+});
+
+describe('price field', () => {
+  it('reads euro amounts the way staff type them', () => {
+    expect(parseEuro('4')).toBe(400);
+    expect(parseEuro('4.5')).toBe(450);
+    expect(parseEuro('4,50')).toBe(450);
+    expect(parseEuro(' 12,99 € ')).toBe(1299);
+    expect(parseEuro('0')).toBeNull();
+    expect(parseEuro('4.505')).toBeNull();
+    expect(parseEuro('abc')).toBeNull();
+    expect(parseEuro('')).toBeNull();
+    expect(euroInput(450)).toBe('4.50');
   });
 });

@@ -37,6 +37,7 @@ exactly: cream background, forest active colour, bold label, count badge.
 | 8 | Demo replies saved in the page’s local storage | Saved in this browser tab only, cleared at sign-out, marked “Demo reply, not sent” | The brief keeps the composer in demo mode. A shared desk computer should not keep reply text |
 | 9 | Opening the inbox shows a thread; “Demo” for every channel | Nothing opens (or is marked read) by itself. Opening marks read only through the newest message on screen. Each channel shows Demo, Setup needed, Awaiting a message or Receiving, from server evidence | Truthful read and connection states |
 | 10 | Photos and other media inside bubbles | A label (“Photo”, “Location”…) and the caption, with a pointer to the original app for unsupported types | Media URLs expire and can carry personal data. Coordinates sent in chat are not stored |
+| 11 | — (no menu editor) | **Menu** page: add, edit, price, hide (“Not available”) and delete dishes, upload photos, add, rename, reorder and delete categories (`screenshots/25-desk-menu.jpg`, `26-desk-pjate-e-re.jpg`; the app: `27-app-kategori-e-re.jpg`, `28-ios-banner-me-foto.jpg`) | The restaurant must change the menu after release without an app update or a developer |
 
 ## Engineering choices
 
@@ -62,6 +63,13 @@ exactly: cream background, forest active colour, bold label, count badge.
   missing. A production build also stops on plain HTTP or on OpenStreetMap’s public tiles. EAS
   keeps the build numbers. The development launcher (`expo-dev-client`) exists only in debug
   builds. Details are in `builds.md`.
+* **Menu data.** Categories are rows the desk edits, not a fixed list in code, and the app draws
+  its category chips from the menu it receives. Dish photos are uploaded on the desk, checked
+  and re-encoded as JPEG without metadata (no location or camera details), and stored in the
+  database, so they survive redeploys on hosts without a persistent disk. Each photo’s address
+  contains its digest, so phones may cache it for good. The demo dishes keep the photos bundled
+  with the app until real ones are uploaded. Deleting a dish keeps past orders intact (their
+  lines store the name and price), and the app drops it from a guest’s saved cart.
 * **Privacy and support pages.** The API serves them (`/privacy/`, `/support/`) as plain HTML
   with no scripts. The owner’s legal name and contact details come from Restaurant settings, so
   the pages, the app’s links and both store listings stay in step. A missing detail shows as a

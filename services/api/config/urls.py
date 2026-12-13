@@ -14,6 +14,7 @@ urlpatterns = [
     path("privacy/", pages.privacy, name="privacy"),
     path("support/", pages.support, name="support"),
     path("healthz", pages.healthz, name="healthz"),
+    path("api/v1/menu/photos/<int:item_id>/<str:digest>.jpg", pages.menu_photo, name="menu-photo"),
     path("api/v1/", include("ninas.orders.urls")),
     path("api/v1/staff/", include("ninas.desk.urls")),
     path("api/v1/staff/inbox/", include("ninas.inbox.urls")),

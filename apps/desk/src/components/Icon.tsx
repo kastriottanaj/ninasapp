@@ -20,6 +20,9 @@ const paths = {
   external: 'M14 4h6v6 M20 4l-9 9 M10 5H4v15h15v-7',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   directions: 'm12 2 10 10-10 10L2 12z M9 13v-2a1 1 0 0 1 1-1h5 M13 8l2 2-2 2',
+  menu: 'M7 3v8 M5 3v5a2 2 0 0 0 4 0V3 M7 11v10 M16 21V3c-2.2 1.3-3 4-3 7 0 2 1 3 3 3',
+  plus: 'M12 5v14 M5 12h14',
+  photo: 'M4 6h16v13H4z M4 16l5-5 4 4 3-3 4 4 M15.5 9.5h.1',
 } as const;
 
 export type IconName = keyof typeof paths;

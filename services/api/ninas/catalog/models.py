@@ -2,10 +2,19 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 
-class Category(models.TextChoices):
-    PIZZA = "pizza", "Pizza"
-    BURGER = "burger", "Burger"
-    WRAP = "wrap", "Wrap"
+class MenuCategory(models.Model):
+    """A section of the menu (Pizza, Burger, …). The restaurant adds and renames them on the desk."""
+
+    slug = models.SlugField(unique=True)
+    name = models.CharField(max_length=40, help_text="Shown in the app, in Albanian.")
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name_plural = "menu categories"
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class MenuItem(models.Model):
@@ -14,11 +23,16 @@ class MenuItem(models.Model):
     slug = models.SlugField(unique=True)
     name = models.CharField(max_length=80)
     description = models.CharField(max_length=200, blank=True)
-    category = models.CharField(max_length=20, choices=Category.choices)
+    category = models.ForeignKey(
+        MenuCategory, to_field="slug", db_column="category", on_delete=models.PROTECT, related_name="items"
+    )
     price_cents = models.PositiveIntegerField()
     image_key = models.CharField(
-        max_length=40, blank=True, help_text="Key of the bundled photo in the mobile app (e.g. 'pizza')."
+        max_length=40, blank=True, help_text="Key of a photo bundled with the app (demo dishes). An uploaded photo wins."
     )
+    # Digest of the uploaded photo (MenuPhoto). It is part of the photo's address, so a new photo
+    # gets a new address and phones never show a stale cached one.
+    photo_digest = models.CharField(max_length=16, blank=True, editable=False)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False, help_text="Shown as the wide hero on Kreu.")
     is_popular = models.BooleanField(default=False, help_text="Shown under 'Më të preferuarat'.")
@@ -30,6 +44,23 @@ class MenuItem(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def photo_url(self) -> str | None:
+        return f"/api/v1/menu/photos/{self.pk}/{self.photo_digest}.jpg" if self.photo_digest else None
+
+
+class MenuPhoto(models.Model):
+    """The dish photo uploaded on the desk, re-encoded as JPEG without metadata.
+
+    Kept in the database, so it survives redeploys on hosts without a persistent disk.
+    """
+
+    item = models.OneToOneField(MenuItem, on_delete=models.CASCADE, related_name="photo")
+    data = models.BinaryField()
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    uploaded_at = models.DateTimeField(auto_now=True)
 
 
 def _validate_polygon(value):

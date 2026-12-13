@@ -1,13 +1,13 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type ImageStyle, type StyleProp } from 'react-native';
 
-import type { Fulfillment, MenuItem, PickupPoint } from '@/api/types';
+import type { Fulfillment, MenuCategory, MenuItem, PickupPoint } from '@/api/types';
 import { sq } from '@/i18n/sq';
 import { euro, euroSpoken } from '@/lib/money';
 import type { Destination } from '@/state/cart';
 import { c, font, HERO_BACKGROUND, radius } from '@/theme';
 
-import { FOOD_IMAGES, HERO_PHOTO } from './food';
+import { dishPhoto, heroPhoto } from './food';
 import { Icon } from './Icon';
 import { T } from './ui';
 
@@ -87,22 +87,44 @@ export function SearchField({ value, onChangeText, onSubmitEditing }: { value: s
   );
 }
 
-export const CATEGORIES = ['all', 'pizza', 'burger', 'wrap'] as const;
-export type CategoryFilter = (typeof CATEGORIES)[number];
+/** 'all' or a category slug from the menu. The restaurant manages categories on the desk. */
+export type CategoryFilter = string;
 
-export function CategoryChips({ value, onChange }: { value: CategoryFilter | null; onChange: (c: CategoryFilter) => void }) {
+export function CategoryChips({
+  categories,
+  value,
+  onChange,
+}: {
+  categories: MenuCategory[];
+  value: CategoryFilter | null;
+  onChange: (c: CategoryFilter) => void;
+}) {
+  const chips = [{ slug: 'all', name: sq.categories.all }, ...categories];
   return (
     <View style={s.chips} accessibilityRole="tablist">
-      {CATEGORIES.map((cat) => {
-        const on = value === cat;
+      {chips.map((cat) => {
+        const on = value === cat.slug;
         return (
-          <Pressable key={cat} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(cat)} style={[s.chip, on && s.chipOn]}>
-            <T style={[s.chipLabel, on && { color: c.onForest }]}>{sq.categories[cat]}</T>
+          <Pressable key={cat.slug} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(cat.slug)} style={[s.chip, on && s.chipOn]}>
+            <T style={[s.chipLabel, on && { color: c.onForest }]}>{cat.name}</T>
           </Pressable>
         );
       })}
     </View>
   );
+}
+
+/** A dish photo, or a plain tile with the dish's initial while the restaurant has not added one. */
+export function DishImage({ item, style, hero = false }: { item: MenuItem; style: StyleProp<ImageStyle>; hero?: boolean }) {
+  const source = hero ? heroPhoto(item) : dishPhoto(item);
+  if (!source) {
+    return (
+      <View style={[style, s.noPhoto]} aria-hidden>
+        <T style={s.noPhotoText}>{item.name.trim().charAt(0).toUpperCase()}</T>
+      </View>
+    );
+  }
+  return <Image source={source} style={style} contentFit="cover" contentPosition={hero ? 'right' : 'center'} transition={150} />;
 }
 
 function AddButton({ item, onAdd, style, onDark = false }: { item: MenuItem; onAdd: (item: MenuItem) => void; style?: object; onDark?: boolean }) {
@@ -125,9 +147,10 @@ function AddButton({ item, onAdd, style, onDark = false }: { item: MenuItem; onA
 export function HeroCard({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuItem) => void }) {
   return (
     <View style={s.hero}>
-      <Image source={HERO_PHOTO} style={s.heroPhoto} contentFit="cover" contentPosition="right" />
+      {/* The demo burger crop fades into the green; any other photo keeps to the right half, clear of the text. */}
+      <DishImage item={item} style={[s.heroPhoto, (item.photo_url || item.image_key !== 'burger') && s.heroPhotoHalf]} hero />
       <View style={s.heroCopy}>
-        <T style={s.heroTitle} accessibilityRole="header">
+        <T style={s.heroTitle} accessibilityRole="header" numberOfLines={3}>
           {item.name}
         </T>
         <View style={s.heroPrice}>
@@ -142,7 +165,7 @@ export function HeroCard({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuIt
 export function DishTile({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuItem) => void }) {
   return (
     <View style={[s.tile, !item.is_available && s.dimmed]}>
-      <Image source={FOOD_IMAGES[item.image_key]} style={s.tileImage} contentFit="cover" />
+      <DishImage item={item} style={s.tileImage} />
       <View style={s.tileBody}>
         <T style={s.dishName}>{item.name}</T>
         <T style={s.price}>{item.is_available ? euro(item.price_cents) : sq.menu.unavailable}</T>
@@ -155,7 +178,7 @@ export function DishTile({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuIt
 export function DishRow({ item, onAdd }: { item: MenuItem; onAdd: (item: MenuItem) => void }) {
   return (
     <View style={[s.row, !item.is_available && s.dimmed]}>
-      <Image source={FOOD_IMAGES[item.image_key]} style={s.rowImage} contentFit="cover" />
+      <DishImage item={item} style={s.rowImage} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <T style={s.dishName}>{item.name}</T>
         {item.description ? <T style={s.description}>{item.description}</T> : null}
@@ -223,6 +246,7 @@ export const s = StyleSheet.create({
   chipLabel: { fontFamily: font.semibold, fontSize: 14 },
   hero: { backgroundColor: HERO_BACKGROUND, borderRadius: radius.hero, marginVertical: 12, minHeight: 150, overflow: 'hidden', flexDirection: 'row' },
   heroPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '64%' },
+  heroPhotoHalf: { width: '48%' },
   heroCopy: { padding: 18, paddingRight: 8, width: '52%', justifyContent: 'center', gap: 12 },
   heroTitle: { color: '#FFFFFF', fontFamily: font.bold, fontSize: 27, lineHeight: 29, letterSpacing: -0.8 },
   heroPrice: { backgroundColor: c.cream, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, alignSelf: 'flex-start' },
@@ -230,6 +254,8 @@ export const s = StyleSheet.create({
   heroAdd: { position: 'absolute', right: 8, bottom: 8, backgroundColor: c.cream },
   tile: { flex: 1, borderWidth: 1, borderColor: c.border, backgroundColor: c.card, borderRadius: radius.card, overflow: 'hidden' },
   tileImage: { width: '100%', height: 105 },
+  noPhoto: { backgroundColor: c.sage, alignItems: 'center', justifyContent: 'center' },
+  noPhotoText: { fontFamily: font.serif, fontSize: 30, color: c.forest, opacity: 0.55 },
   tileBody: { paddingTop: 8, paddingBottom: 10, paddingLeft: 10, paddingRight: 50, minHeight: 64 },
   tileAdd: { position: 'absolute', right: 7, bottom: 7 },
   dishName: { fontFamily: font.bold, fontSize: 15, lineHeight: 19 },

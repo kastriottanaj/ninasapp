@@ -31,6 +31,7 @@ const NAV = [
   { href: '/orders', label: 'Orders', icon: 'orders' },
   { href: '/map', label: 'Delivery map', icon: 'map' },
   { href: '/inbox', label: 'Inbox', icon: 'inbox' },
+  { href: '/menu', label: 'Menu', icon: 'menu' },
 ] as const;
 
 export function DeskShell({ children, adminName }: { children: React.ReactNode; adminName: string }) {

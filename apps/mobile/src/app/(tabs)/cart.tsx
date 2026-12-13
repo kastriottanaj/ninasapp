@@ -1,12 +1,10 @@
 import { useFocusEffect, router } from 'expo-router';
-import { Image } from 'expo-image';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useMenu, useMenuIndex, useQuote, useQuoteRequest } from '@/api/queries';
-import { FOOD_IMAGES } from '@/components/food';
 import { Icon } from '@/components/Icon';
-import { AddressSelector, Bill, FulfillmentSwitch, Stepper, s as shop } from '@/components/Shop';
+import { AddressSelector, Bill, DishImage, FulfillmentSwitch, Stepper, s as shop } from '@/components/Shop';
 import { StickyFooter } from '@/components/StickyFooter';
 import { Button, Heading, Notice, T } from '@/components/ui';
 import { sq } from '@/i18n/sq';
@@ -70,7 +68,7 @@ export default function CartScreen() {
           if (!dish) return null;
           return (
             <View key={id} style={[shop.row, !dish.is_available && shop.dimmed]}>
-              <Image source={FOOD_IMAGES[dish.image_key]} style={styles.thumb} contentFit="cover" />
+              <DishImage item={dish} style={styles.thumb} />
               <View style={{ flex: 1 }}>
                 <T style={shop.dishName}>{dish.name}</T>
                 <T style={shop.price}>{euro(dish.price_cents)}</T>

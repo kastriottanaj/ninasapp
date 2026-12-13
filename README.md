@@ -3,7 +3,7 @@
 | Path | What it is | Stack |
 | --- | --- | --- |
 | `apps/mobile` | Customer app for iPhone and Android (Albanian UI) | Expo SDK 58, Expo Router, TypeScript |
-| `apps/desk` | Restaurant desk for staff: orders, delivery map, inbox | Next.js 16, TypeScript |
+| `apps/desk` | Restaurant desk for the administrator: orders, delivery map, inbox, menu | Next.js 16, TypeScript |
 | `services/api` | Menu, quotes, guest orders, staff API, messaging webhooks | Django 6, DRF, PostgreSQL 16 |
 | `packages/contract` | `openapi.yaml` (generated from the API) and `tokens.json` (shared colours/radii) | — |
 | `design` | The two interactive prototypes and source images (visual reference) | — |
@@ -16,6 +16,10 @@ Status:
   simulator. A guest orders Pizza Nina’s and Nina’s Burger and sets a delivery pin: 7,50 € +
   1,50 € = 9,00 €, no account. The desk shows the order and pin and accepts it, and the guest’s
   receipt changes to “Po përgatitet”.
+* **The restaurant edits its menu on the desk.** The administrator adds, edits, prices, hides
+  and deletes dishes, uploads their photos and manages the categories on **Menu**. The app shows
+  each change within about a minute, with no app update. Only the administrator can open the desk
+  or call its API; the customer app contains no staff address at all.
 * **The unified inbox works with sample conversations.** It shows Instagram, WhatsApp and Viber
   in one list. Signed webhooks are in place; connecting the real accounts needs the owner’s
   approval.
@@ -86,6 +90,10 @@ cd apps/desk && npm run dev
 cd apps/mobile && npx expo start
 ```
 
+If a code change does not show up in the app, restart Metro with `npx expo start --clear`.
+Without [Watchman](https://facebook.github.io/watchman/) (`brew install watchman`), Metro on this
+Mac sometimes misses changed files.
+
 To use the desk from another computer on the same Wi-Fi, open `http://<this-computer’s-IP>:3000`.
 First add that address to the API’s trusted origins in `services/api/.env`, then restart the
 API. Otherwise sign-in is refused (CSRF origin check):
@@ -133,6 +141,9 @@ cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:inbox
 # Native first order in the iOS app (Nina’s Dev on a booted simulator, plus API, desk and Metro):
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:ios
+# Menu editing on the desk reaching the app, and who may open the desk (API, desk, `expo start --web`):
+cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:menu
+# Each script signs in as nina-admin; set NINAS_E2E_ADMIN_USER for another administrator.
 ```
 
 `npm run e2e` drives Chrome through 19 checks:
@@ -153,6 +164,13 @@ admin action, and that the Channels dialog states are truthful. See [docs/inbox.
 access is allowed and the simulator supplies the GPS fix. The admin accepts the order, and the
 check confirms the receipt follows and survives a restart. It ends by opening the privacy
 policy and support links in the in-app browser. See [docs/builds.md](docs/builds.md).
+
+`npm run e2e:menu` drives Chrome through 12 checks on both sides. Signed out, every desk page
+leads to sign-in and the staff API refuses reads and writes, and the customer app’s code holds no
+staff address. The administrator then adds a category and a dish with a photo on **Menu**. The
+guest sees and orders it in the app, and a new price, “not available” and deletion each reach
+the app within about a minute. Last, the inbox names each conversation’s channel. The test dish
+and category are deleted at the end.
 
 ## 5. Environments and configuration
 

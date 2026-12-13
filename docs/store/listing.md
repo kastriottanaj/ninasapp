@@ -114,5 +114,5 @@ About the screenshots:
   centre of Prishtina, not a customer’s location.
 * The map uses OpenStreetMap’s development tiles. Retake screen 3 once the production tile
   provider is configured, because the map will look different.
-* The screenshots show the demo food photos from `design/food`. Confirm the rights to those
-  photos, or retake the screenshots after replacing them.
+* The screenshots show the demo food photos from `design/food`. Once the real photos are
+  uploaded on the desk (**Menu**), retake the screenshots with the production menu.

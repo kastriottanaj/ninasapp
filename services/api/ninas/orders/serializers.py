@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from ninas.catalog.models import Category, MenuItem, RestaurantSettings
+from ninas.catalog.models import MenuCategory, MenuItem, RestaurantSettings
 
 from .models import Fulfillment, Order, OrderStatus, PaymentMethod, Quote
 from .phone import InvalidPhone, normalise_phone
@@ -11,15 +11,25 @@ GUEST_TOKEN_PATTERN = r"^[A-Za-z0-9_-]{43,128}$"  # ≥ 256 bits of base64url en
 
 # ---------- Menu ----------------------------------------------------------------------------------
 class MenuItemSerializer(serializers.ModelSerializer):
-    category = serializers.ChoiceField(choices=Category.choices)
+    category = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+    photo_url = serializers.CharField(
+        allow_null=True, read_only=True, help_text="Path of the uploaded photo on this API, or null."
+    )
 
     class Meta:
         model = MenuItem
         fields = [
-            "id", "slug", "name", "description", "category", "price_cents", "image_key",
+            "id", "slug", "name", "description", "category", "price_cents", "image_key", "photo_url",
             "is_available", "is_featured", "is_popular",
         ]
         read_only_fields = fields  # response only: every field is always present
+
+
+class MenuCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MenuCategory
+        fields = ["slug", "name"]
+        read_only_fields = fields
 
 
 class PickupPointSerializer(serializers.Serializer):
@@ -54,6 +64,7 @@ def pickup_payload(settings_obj: RestaurantSettings) -> dict:
 
 class MenuResponseSerializer(serializers.Serializer):
     items = MenuItemSerializer(many=True)
+    categories = MenuCategorySerializer(many=True, help_text="Sections that have dishes, in menu order.")
     restaurant = RestaurantPublicSerializer()
 
 

@@ -336,6 +336,233 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/staff/menu:
+    get:
+      operationId: staffGetMenu
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMenu'
+          description: ''
+  /api/v1/staff/menu/categories:
+    post:
+      operationId: staffCreateCategory
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCategory'
+          description: ''
+  /api/v1/staff/menu/categories/{id}:
+    patch:
+      operationId: staffUpdateCategory
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCategory'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    delete:
+      operationId: staffDeleteCategory
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/menu/items:
+    post:
+      operationId: staffCreateDish
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffMenuItemRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMenuItem'
+          description: ''
+  /api/v1/staff/menu/items/{id}:
+    patch:
+      operationId: staffUpdateDish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffMenuItemRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMenuItem'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    delete:
+      operationId: staffDeleteDish
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/staff/menu/items/{id}/photo:
+    put:
+      operationId: staffUploadDishPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMenuItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    delete:
+      operationId: staffDeleteDishPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMenuItem'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
   /api/v1/staff/orders:
     get:
       operationId: staffListOrders
@@ -485,16 +712,6 @@ components:
       required:
       - menu_item_id
       - quantity
-    CategoryEnum:
-      enum:
-      - pizza
-      - burger
-      - wrap
-      type: string
-      description: |-
-        * `pizza` - Pizza
-        * `burger` - Burger
-        * `wrap` - Wrap
     ChannelEnum:
       enum:
       - instagram
@@ -745,6 +962,20 @@ components:
           minimum: 1
           description: Newest message id on the admin's screen. Messages that arrived
             after it stay unread.
+    MenuCategory:
+      type: object
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+          description: Shown in the app, in Albanian.
+      required:
+      - name
+      - slug
     MenuItem:
       type: object
       properties:
@@ -762,14 +993,21 @@ components:
           type: string
           readOnly: true
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          type: string
+          readOnly: true
         price_cents:
           type: integer
           readOnly: true
         image_key:
           type: string
           readOnly: true
-          description: Key of the bundled photo in the mobile app (e.g. 'pizza').
+          description: Key of a photo bundled with the app (demo dishes). An uploaded
+            photo wins.
+        photo_url:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Path of the uploaded photo on this API, or null.
         is_available:
           type: boolean
           readOnly: true
@@ -790,6 +1028,7 @@ components:
       - is_featured
       - is_popular
       - name
+      - photo_url
       - price_cents
       - slug
     MenuResponse:
@@ -799,9 +1038,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MenuItem'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuCategory'
+          description: Sections that have dishes, in menu order.
         restaurant:
           $ref: '#/components/schemas/RestaurantPublic'
       required:
+      - categories
       - items
       - restaurant
     NullEnum:
@@ -862,11 +1107,60 @@ components:
         staff_label:
           type: string
           maxLength: 120
+    PatchedStaffCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Shown in the app, in Albanian.
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedStaffMenuItemRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 200
+        category:
+          type: string
+          minLength: 1
+        price_cents:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        is_available:
+          type: boolean
+        is_featured:
+          type: boolean
+          description: Shown as the wide hero on Kreu.
+        is_popular:
+          type: boolean
+          description: Shown under 'Më të preferuarat'.
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
     PaymentMethodEnum:
       enum:
       - cash
       type: string
       description: '* `cash` - Cash on delivery or pickup'
+    PhotoUploadRequest:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: binary
+      required:
+      - photo
     PickupPoint:
       type: object
       properties:
@@ -1142,6 +1436,149 @@ components:
       - display_name
       - mfa_verified
       - username
+    StaffCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          description: Shown in the app, in Albanian.
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        item_count:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - item_count
+      - name
+      - slug
+    StaffCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Shown in the app, in Albanian.
+          maxLength: 40
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - name
+    StaffMenu:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffCategory'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffMenuItem'
+      required:
+      - categories
+      - items
+    StaffMenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 200
+        category:
+          type: string
+        price_cents:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        image_key:
+          type: string
+          readOnly: true
+          description: Key of a photo bundled with the app (demo dishes). An uploaded
+            photo wins.
+        photo_url:
+          type: string
+          readOnly: true
+          nullable: true
+        is_available:
+          type: boolean
+        is_featured:
+          type: boolean
+          description: Shown as the wide hero on Kreu.
+        is_popular:
+          type: boolean
+          description: Shown under 'Më të preferuarat'.
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - id
+      - image_key
+      - name
+      - photo_url
+      - price_cents
+      - slug
+      - updated_at
+    StaffMenuItemRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 200
+        category:
+          type: string
+          minLength: 1
+        price_cents:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        is_available:
+          type: boolean
+        is_featured:
+          type: boolean
+          description: Shown as the wide hero on Kreu.
+        is_popular:
+          type: boolean
+          description: Shown under 'Më të preferuarat'.
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - category
+      - name
+      - price_cents
     StaffOrder:
       type: object
       properties:

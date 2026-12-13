@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { useMenu } from '@/api/queries';
-import { CATEGORIES, CategoryChips, DishRow, SearchField, type CategoryFilter } from '@/components/Shop';
+import { CategoryChips, DishRow, SearchField, type CategoryFilter } from '@/components/Shop';
 import { Button, Heading, Notice, T } from '@/components/ui';
 import { useAddToCart } from '@/components/useAddToCart';
 import { sq } from '@/i18n/sq';
@@ -12,8 +12,10 @@ import { gutter } from '@/theme';
 
 export default function MenuScreen() {
   const params = useLocalSearchParams<{ category?: string }>();
-  const category: CategoryFilter = CATEGORIES.includes(params.category as CategoryFilter) ? (params.category as CategoryFilter) : 'all';
   const { data, isLoading, isError, refetch } = useMenu();
+  const categories = useMemo(() => data?.categories ?? [], [data]);
+  const current = categories.find((cat) => cat.slug === params.category);
+  const category: CategoryFilter = current ? current.slug : 'all';
   const addToCart = useAddToCart();
   const [query, setQuery] = useState('');
 
@@ -33,8 +35,8 @@ export default function MenuScreen() {
         <View>
           <SearchField value={query} onChangeText={setQuery} />
           <View style={{ height: 10 }} />
-          <CategoryChips value={category} onChange={(next) => router.setParams({ category: next })} />
-          <Heading level={3}>{category === 'all' ? sq.menu.allDishes : sq.categories[category]}</Heading>
+          <CategoryChips categories={categories} value={category} onChange={(next) => router.setParams({ category: next })} />
+          <Heading level={3}>{current ? current.name : sq.menu.allDishes}</Heading>
           {isLoading ? <ActivityIndicator accessibilityLabel={sq.menu.loading} /> : null}
           {isError ? (
             <Notice tone="warn" text={sq.menu.error}>

@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Text, type ColorValue } from 'react-native';
 
+import { useDropRemovedDishes } from '@/api/queries';
 import { Icon, type IconName } from '@/components/Icon';
 import { Wordmark } from '@/components/ui';
 import { sq } from '@/i18n/sq';
@@ -25,6 +26,7 @@ const icon = (name: IconName) =>
 export default function TabsLayout() {
   const count = useCart((s) => cartCount(s.items));
   const reduceMotion = useReduceMotion();
+  useDropRemovedDishes();
   return (
     <Tabs
       backBehavior="initialRoute"

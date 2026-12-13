@@ -64,6 +64,7 @@ class Command(BaseCommand):
             self.stdout.write(device.config_url)
 
     CATALOG_PERMISSIONS = [
+        "view_menucategory", "add_menucategory", "change_menucategory", "delete_menucategory",
         "view_menuitem", "add_menuitem", "change_menuitem", "delete_menuitem",
         "view_deliveryzone", "add_deliveryzone", "change_deliveryzone", "delete_deliveryzone",
         "view_restaurantsettings", "change_restaurantsettings",

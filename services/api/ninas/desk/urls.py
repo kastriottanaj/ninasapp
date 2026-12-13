@@ -1,5 +1,7 @@
 from django.urls import path
 
+from ninas.catalog import staff as menu
+
 from . import views
 
 urlpatterns = [
@@ -12,4 +14,11 @@ urlpatterns = [
     path("orders/<int:number>", views.StaffOrderDetailView.as_view(), name="staff-order"),
     path("orders/<int:number>/transition", views.StaffOrderTransitionView.as_view(), name="staff-transition"),
     path("deliveries", views.DeliveriesView.as_view(), name="staff-deliveries"),
+    # Menu editing: dishes, photos and categories.
+    path("menu", menu.StaffMenuView.as_view(), name="staff-menu"),
+    path("menu/items", menu.StaffMenuItemsView.as_view(), name="staff-menu-items"),
+    path("menu/items/<int:pk>", menu.StaffMenuItemView.as_view(), name="staff-menu-item"),
+    path("menu/items/<int:pk>/photo", menu.StaffMenuPhotoView.as_view(), name="staff-menu-photo"),
+    path("menu/categories", menu.StaffCategoriesView.as_view(), name="staff-menu-categories"),
+    path("menu/categories/<int:pk>", menu.StaffCategoryView.as_view(), name="staff-menu-category"),
 ]

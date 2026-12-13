@@ -13,3 +13,6 @@ export type ChannelStatus = S['ChannelStatus'];
 export type ThreadSummary = S['ThreadSummary'];
 export type ThreadDetail = S['ThreadDetail'];
 export type InboxMessage = S['InboxMessage'];
+export type StaffMenu = S['StaffMenu'];
+export type StaffMenuItem = S['StaffMenuItem'];
+export type StaffCategory = S['StaffCategory'];

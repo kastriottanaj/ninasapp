@@ -48,3 +48,14 @@ export function phone(e164: string): string {
   const kosovo = e164.match(/^\+383(\d{2})(\d{3})(\d{3})$/);
   return kosovo ? `+383 ${kosovo[1]} ${kosovo[2]} ${kosovo[3]}` : e164;
 }
+
+/** The price field: "4", "4.5", "4,50" or "4,50 €" → 450 cents. Anything else → null. */
+export function parseEuro(text: string): number | null {
+  const clean = text.replace(/€/g, '').replace(/\s/g, '').replace(',', '.');
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(clean)) return null;
+  const cents = Math.round(Number(clean) * 100);
+  return cents > 0 ? cents : null;
+}
+
+/** 450 → "4.50", for the price field. */
+export const euroInput = (cents: number) => (cents / 100).toFixed(2);

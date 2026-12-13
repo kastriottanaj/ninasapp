@@ -17,7 +17,23 @@ export function useAppStateFocus() {
 }
 
 export function useMenu() {
-  return useQuery({ queryKey: ['menu'], queryFn: getMenu, staleTime: 60_000 });
+  // The API lets caches keep the menu 30 s; with 30 s here a change on the desk reaches an open app within a minute.
+  return useQuery({ queryKey: ['menu'], queryFn: getMenu, staleTime: 30_000 });
+}
+
+/**
+ * A dish the restaurant deleted on the desk leaves the guest's saved cart as soon as the new menu
+ * arrives, so the cart never holds a line the guest cannot see or remove.
+ */
+export function useDropRemovedDishes() {
+  const { data } = useMenu();
+  const items = useCart((s) => s.items);
+  const remove = useCart((s) => s.remove);
+  useEffect(() => {
+    if (!data) return;
+    const known = new Set(data.items.map((i) => i.id));
+    for (const id of Object.keys(items)) if (!known.has(Number(id))) remove(Number(id));
+  }, [data, items, remove]);
 }
 
 export function useMenuIndex(): Map<number, MenuItem> {

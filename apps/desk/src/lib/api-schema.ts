@@ -219,6 +219,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staffGetMenu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/menu/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffCreateCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/menu/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["staffDeleteCategory"];
+        options?: never;
+        head?: never;
+        patch: operations["staffUpdateCategory"];
+        trace?: never;
+    };
+    "/api/v1/staff/menu/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["staffCreateDish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/menu/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["staffDeleteDish"];
+        options?: never;
+        head?: never;
+        patch: operations["staffUpdateDish"];
+        trace?: never;
+    };
+    "/api/v1/staff/menu/items/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["staffUploadDishPhoto"];
+        post?: never;
+        delete: operations["staffDeleteDishPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/orders": {
         parameters: {
             query?: never;
@@ -308,13 +404,6 @@ export interface components {
             menu_item_id: number;
             quantity: number;
         };
-        /**
-         * @description * `pizza` - Pizza
-         *     * `burger` - Burger
-         *     * `wrap` - Wrap
-         * @enum {string}
-         */
-        CategoryEnum: "pizza" | "burger" | "wrap";
         /**
          * @description * `instagram` - Instagram
          *     * `whatsapp` - WhatsApp
@@ -421,15 +510,22 @@ export interface components {
             /** @description Newest message id on the admin's screen. Messages that arrived after it stay unread. */
             through?: number;
         };
+        MenuCategory: {
+            readonly slug: string;
+            /** @description Shown in the app, in Albanian. */
+            readonly name: string;
+        };
         MenuItem: {
             readonly id: number;
             readonly slug: string;
             readonly name: string;
             readonly description: string;
-            category: components["schemas"]["CategoryEnum"];
+            readonly category: string;
             readonly price_cents: number;
-            /** @description Key of the bundled photo in the mobile app (e.g. 'pizza'). */
+            /** @description Key of a photo bundled with the app (demo dishes). An uploaded photo wins. */
             readonly image_key: string;
+            /** @description Path of the uploaded photo on this API, or null. */
+            readonly photo_url: string | null;
             readonly is_available: boolean;
             /** @description Shown as the wide hero on Kreu. */
             readonly is_featured: boolean;
@@ -438,6 +534,8 @@ export interface components {
         };
         MenuResponse: {
             items: components["schemas"]["MenuItem"][];
+            /** @description Sections that have dishes, in menu order. */
+            categories: components["schemas"]["MenuCategory"][];
             restaurant: components["schemas"]["RestaurantPublic"];
         };
         /** @enum {unknown} */
@@ -467,11 +565,32 @@ export interface components {
         PatchedLabelRequest: {
             staff_label?: string;
         };
+        PatchedStaffCategoryRequest: {
+            /** @description Shown in the app, in Albanian. */
+            name?: string;
+            sort_order?: number;
+        };
+        PatchedStaffMenuItemRequest: {
+            name?: string;
+            description?: string;
+            category?: string;
+            price_cents?: number;
+            is_available?: boolean;
+            /** @description Shown as the wide hero on Kreu. */
+            is_featured?: boolean;
+            /** @description Shown under 'Më të preferuarat'. */
+            is_popular?: boolean;
+            sort_order?: number;
+        };
         /**
          * @description * `cash` - Cash on delivery or pickup
          * @enum {string}
          */
         PaymentMethodEnum: "cash";
+        PhotoUploadRequest: {
+            /** Format: binary */
+            photo: string;
+        };
         PickupPoint: {
             name: string;
             address: string;
@@ -567,6 +686,54 @@ export interface components {
             username: string;
             display_name: string;
             mfa_verified: boolean;
+        };
+        StaffCategory: {
+            readonly id: number;
+            readonly slug: string;
+            /** @description Shown in the app, in Albanian. */
+            name: string;
+            sort_order?: number;
+            readonly item_count: number;
+        };
+        StaffCategoryRequest: {
+            /** @description Shown in the app, in Albanian. */
+            name: string;
+            sort_order?: number;
+        };
+        StaffMenu: {
+            categories: components["schemas"]["StaffCategory"][];
+            items: components["schemas"]["StaffMenuItem"][];
+        };
+        StaffMenuItem: {
+            readonly id: number;
+            readonly slug: string;
+            name: string;
+            description?: string;
+            category: string;
+            price_cents: number;
+            /** @description Key of a photo bundled with the app (demo dishes). An uploaded photo wins. */
+            readonly image_key: string;
+            readonly photo_url: string | null;
+            is_available?: boolean;
+            /** @description Shown as the wide hero on Kreu. */
+            is_featured?: boolean;
+            /** @description Shown under 'Më të preferuarat'. */
+            is_popular?: boolean;
+            sort_order?: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        StaffMenuItemRequest: {
+            name: string;
+            description?: string;
+            category: string;
+            price_cents: number;
+            is_available?: boolean;
+            /** @description Shown as the wide hero on Kreu. */
+            is_featured?: boolean;
+            /** @description Shown under 'Më të preferuarat'. */
+            is_popular?: boolean;
+            sort_order?: number;
         };
         StaffOrder: {
             readonly number: number;
@@ -1021,6 +1188,271 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    staffGetMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMenu"];
+                };
+            };
+        };
+    };
+    staffCreateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffCategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCategory"];
+                };
+            };
+        };
+    };
+    staffDeleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    staffUpdateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStaffCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffCategory"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    staffCreateDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffMenuItemRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMenuItem"];
+                };
+            };
+        };
+    };
+    staffDeleteDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    staffUpdateDish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStaffMenuItemRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMenuItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    staffUploadDishPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMenuItem"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    staffDeleteDishPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMenuItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
         };
     };

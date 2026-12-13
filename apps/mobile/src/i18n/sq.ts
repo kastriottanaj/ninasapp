@@ -13,7 +13,7 @@ export const sq = {
     openReceipt: 'Shiko faturën',
   },
   search: { placeholder: 'Kërko në menu', label: 'Kërko në menu', noResults: (q: string) => `Asnjë gatim nuk u gjet për “${q}”.` },
-  categories: { all: 'Të gjitha', pizza: 'Pizza', burger: 'Burger', wrap: 'Wrap' },
+  categories: { all: 'Të gjitha' }, // the other names come from the restaurant's menu
   menu: { title: 'Menuja', allDishes: 'Të gjitha gatimet', unavailable: 'Nuk ofrohet tani', loading: 'Po ngarkohet menuja…', error: 'Menuja nuk u ngarkua. Kontrollo lidhjen.', retry: 'Provo përsëri' },
   add: (name: string, price: string) => `Shto ${name}, ${price}`,
   addUnavailable: (name: string) => `${name} nuk ofrohet tani`,

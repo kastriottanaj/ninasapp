@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import DeliveryZone, MenuItem, RestaurantSettings
+from .models import DeliveryZone, MenuCategory, MenuItem, RestaurantSettings
+
+
+@admin.register(MenuCategory)
+class MenuCategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "sort_order")
+    prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(MenuItem)

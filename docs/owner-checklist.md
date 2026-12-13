@@ -8,8 +8,8 @@ owner before a public release. Nothing here has been bought, registered or submi
 - [ ] **Kitchen address and pickup point.** The pickup point is a placeholder: “Prishtinë (adresa e lokalit – demo)”, 42.6629, 21.1655.
 - [ ] **Delivery zones.** Boundaries and fees. Qendër 1,50 € and Periferi 2,50 € exist only in the demo seed. The polygons are rough shapes around Prishtina.
 - [ ] **Opening hours and estimates.** The demo uses 30–40 min for delivery and 15–20 min for pickup.
-- [ ] **Menu.** Final dishes, descriptions and prices. The five seeded dishes are from the prototype.
-- [ ] **Photography.** Rights to the food photos in `design/food`, plus high-resolution originals. The current images are about 180 px wide.
+- [ ] **Menu.** Final dishes, descriptions, prices and categories. The five seeded dishes are from the prototype. The administrator enters and changes them on the desk under **Menu**; the app shows each change within about a minute, with no app update.
+- [ ] **Photography.** A photo for each dish, uploaded on the desk under **Menu** (JPEG, PNG or WebP, up to 10 MB; location and camera details are removed). The demo dishes use the prototype’s photos from `design/food`, about 180 px wide, until real ones are uploaded: confirm the rights to anything kept, and retake the store screenshots afterwards.
 - [ ] **Logo master.** A vector or high-resolution file. The icon and splash are rebuilt from a 190 px wordmark.
 - [ ] **Legal identity and contact.** Legal business name, address, a public contact email and a
   phone. Enter them in Django admin → Restaurant settings; the privacy and support pages show them

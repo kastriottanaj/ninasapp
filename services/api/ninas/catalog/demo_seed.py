@@ -4,6 +4,8 @@ Before a production release the owner must confirm the menu, prices, kitchen add
 boundaries, fees and opening hours (see docs/owner-checklist.md).
 """
 
+CATEGORIES = [("pizza", "Pizza", 10), ("burger", "Burger", 20), ("wrap", "Wrap", 30)]
+
 MENU = [
     # slug, name, description, category, price_cents, image_key, featured, popular, sort
     ("pizza-ninas", "Pizza Nina’s", "Salcë domate, mocarela, sallam, speca dhe kërpudha.", "pizza", 400, "pizza", False, True, 10),

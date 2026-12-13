@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
-from ninas.catalog.models import MenuItem, RestaurantSettings
+from ninas.catalog.models import MenuCategory, MenuItem, RestaurantSettings
 from ninas.desk.permissions import PublicEndpoint
 
 from . import services
@@ -14,13 +14,14 @@ from .models import Order
 from .pricing import Destination, create_quote
 from .serializers import (
     ErrorSerializer,
+    MenuCategorySerializer,
+    MenuItemSerializer,
     MenuResponseSerializer,
     OrderCreateSerializer,
     QuoteChangedSerializer,
     QuoteRequestSerializer,
     QuoteSerializer,
     ReceiptSerializer,
-    MenuItemSerializer,
     RestaurantPublicSerializer,
     receipt_payload,
 )
@@ -39,9 +40,14 @@ class PublicView(APIView):
 class MenuView(PublicView):
     @extend_schema(operation_id="getMenu", responses=MenuResponseSerializer)
     def get(self, request):
+        items = list(MenuItem.objects.select_related("category"))  # sort_order, then id
+        used = {item.category_id for item in items}
         return Response(
             {
-                "items": MenuItemSerializer(MenuItem.objects.all(), many=True).data,
+                "items": MenuItemSerializer(items, many=True).data,
+                "categories": MenuCategorySerializer(
+                    [c for c in MenuCategory.objects.all() if c.slug in used], many=True
+                ).data,
                 "restaurant": RestaurantPublicSerializer(RestaurantSettings.load()).data,
             }
         )

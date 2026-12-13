@@ -49,3 +49,17 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   }
   return body as T;
 }
+
+/** Multipart upload (a dish photo). The browser sets the multipart boundary itself. */
+export async function apiForm<T>(path: string, form: FormData, method = 'PUT'): Promise<T> {
+  const response = await fetch(`/api/v1/${path}`, {
+    method,
+    headers: { accept: 'application/json', 'x-csrftoken': await csrfToken() },
+    body: form,
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new ApiError(response.status, body);
+  return body as T;
+}

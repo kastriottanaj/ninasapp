@@ -5,11 +5,11 @@ from datetime import date
 import phonenumbers
 from django.conf import settings
 from django.db import connection
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
-from .models import RestaurantSettings
+from .models import MenuPhoto, RestaurantSettings
 
 # Change this date whenever the policy text in templates/catalog/privacy.html changes.
 POLICY_UPDATED = date(2026, 12, 13)
@@ -69,3 +69,15 @@ def healthz(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return JsonResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
+
+
+@require_safe
+def menu_photo(request, item_id: int, digest: str):
+    """A dish photo. The digest is part of the address, so each version can be cached for good."""
+    photo = MenuPhoto.objects.filter(item_id=item_id, item__photo_digest=digest).only("data").first()
+    if photo is None:
+        raise Http404
+    response = HttpResponse(bytes(photo.data), content_type="image/jpeg")
+    response["Cache-Control"] = "public, max-age=31536000, immutable"
+    response["Content-Security-Policy"] = "default-src 'none'"
+    return response

@@ -76,7 +76,10 @@ is exempt from the HTTPS redirect, so an internal plain-HTTP check works.
    * **Privacy and support pages**: the legal business name, the business address, the
      contact email and the contact phone.
 
-   Then enter the menu (**Menu items**) and the delivery zones (**Delivery zones**).
+   Then enter the delivery zones (**Delivery zones**).
+
+   The menu itself is edited on the desk, under **Menu**: dishes, prices, photos and categories.
+   Production starts with an empty menu, because `seed_demo` refuses to run there.
 3. Open `https://<api-host>/privacy/` and `https://<api-host>/support/`. A field still shown
    as ⟨…⟩ is missing. Run `check --database default` again until `ninas.W001` is gone.
 

@@ -57,7 +57,7 @@ export default function HomeScreen() {
       ) : (
         <>
           {featured ? <HeroCard item={featured} onAdd={addToCart} /> : null}
-          <CategoryChips value={null} onChange={(category) => router.navigate({ pathname: '/menu', params: { category } })} />
+          <CategoryChips categories={data?.categories ?? []} value={null} onChange={(category) => router.navigate({ pathname: '/menu', params: { category } })} />
           {popular.length ? <Heading level={3}>{sq.home.favourites}</Heading> : null}
           <View style={styles.grid}>
             {popular.map((item) => (

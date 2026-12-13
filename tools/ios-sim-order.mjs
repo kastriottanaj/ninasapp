@@ -154,6 +154,10 @@ const DRIVER = String.raw`globalThis.__ninasDrive = (() => {
       for (const [id, m] of globalThis.__r.getModules()) if (m.verboseName === path) return globalThis.__r(id);
       throw new Error('No module ' + path);
     },
+    scrollToEnd() {
+      for (const f of all((x) => x.tag === 1 && typeof x.stateNode?.scrollToEnd === 'function')) f.stateNode.scrollToEnd({ animated: false });
+      return 'ok';
+    },
   };
 })(); 'ready'`;
 
@@ -380,6 +384,39 @@ try {
   await waitText('Po përgatitet');
   await shot('08-kreu-porosia', '06-kreu-porosia');
   ok('After a restart, Kreu links back to the receipt (token kept in the Keychain)');
+
+  // ── Privacy policy and support page: both stores require the policy inside the app ─────────
+  // Record what the in-app browser is asked to open, and let it open for real.
+  await app.evaluate(`(() => {
+    const browser = __ninasDrive.module('node_modules/expo-web-browser/build/WebBrowser.js');
+    globalThis.__ninasOpened = [];
+    if (!browser.__ninasRecorded) {
+      const open = browser.openBrowserAsync;
+      browser.openBrowserAsync = (url, options) => { globalThis.__ninasOpened.push(url); return open(url, options); };
+      browser.__ninasRecorded = true;
+    }
+    __ninasDrive.scrollToEnd();
+  })(), 'ok'`);
+  await sleep(600);
+  await shot('09-kreu-fundi');
+  const apiBase = await app.evaluate(`__ninasDrive.module('src/api/config.ts').apiBaseUrl()`);
+  for (const [label, page, title, name] of [
+    ['Politika e privatësisë', 'privacy', 'Politika e privatësisë – Nina’s', '10-privatesia'],
+    ['Ndihmë dhe kontakt', 'support', 'Ndihmë dhe kontakt – Nina’s', '11-ndihme'],
+  ]) {
+    await press(label);
+    await waitFor(async () => (await app.evaluate('globalThis.__ninasOpened.length')) > 0, `the in-app browser for “${label}”`);
+    const opened = await app.evaluate('globalThis.__ninasOpened.pop()');
+    if (opened !== `${apiBase}/${page}/`) throw new Error(`“${label}” opened ${opened}, expected ${apiBase}/${page}/`);
+    const served = await fetch(opened);
+    const html = await served.text();
+    if (served.status !== 200 || !html.includes(`<title>${title}</title>`)) throw new Error(`${opened} answered HTTP ${served.status} without “${title}”`);
+    await sleep(5000); // Safari’s view controller starts and loads the page
+    await shot(name);
+    await app.evaluate(`__ninasDrive.module('node_modules/expo-web-browser/build/WebBrowser.js').dismissBrowser()`);
+    await sleep(1200);
+  }
+  ok(`Kreu links to the privacy policy and the support page; each opens ${apiBase}/… in the in-app browser`);
 
   console.log(`\nAll ${step} checks passed on ${device.name}. Screenshots: ${SHOTS}${STORE ? ` and ${STORE}` : ''}`);
 } catch (err) {

@@ -11,7 +11,9 @@ owner before a public release. Nothing here has been bought, registered or submi
 - [ ] **Menu.** Final dishes, descriptions and prices. The five seeded dishes are from the prototype.
 - [ ] **Photography.** Rights to the food photos in `design/food`, plus high-resolution originals. The current images are about 180 px wide.
 - [ ] **Logo master.** A vector or high-resolution file. The icon and splash are rebuilt from a 190 px wordmark.
-- [ ] **Legal identity.** Business name and address for the store listings and the privacy policy.
+- [ ] **Legal identity and contact.** Legal business name, address, a public contact email and a
+  phone. Enter them in Django admin → Restaurant settings; the privacy and support pages show them
+  (see [deploy.md](deploy.md) § 4).
 
 ## Accounts and identifiers
 
@@ -23,12 +25,15 @@ owner before a public release. Nothing here has been bought, registered or submi
 - [ ] **Expo account.** Preferably an organisation owned by Nina’s. It holds the EAS project, the build-time addresses and, if chosen, the signing keys. EAS Build and `eas submit` need it.
 - [ ] **Signing ownership.** Either EAS manages the keys in Nina’s Expo account, or Nina’s holds them. See [builds.md](builds.md) § 4.
 - [ ] **Map tiles.** A tile provider with a usage agreement for production. OpenStreetMap’s public tile servers are for development only. Set `EXPO_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_TILE_URL`.
-- [ ] **Hosting.** API and desk hosting with HTTPS, a managed PostgreSQL database and backups. The production API address goes into the app at build time (`EXPO_PUBLIC_API_URL`).
+- [ ] **Hosting.** API and desk hosting with HTTPS, a managed PostgreSQL database and backups. The production API address goes into the app at build time (`EXPO_PUBLIC_API_URL`). Steps: [deploy.md](deploy.md).
+- [ ] **App name.** “Nina’s” must be free on the App Store, where names are unique. Choose a fallback, such as “Nina’s Prishtina”.
 
 ## Store listings
 
-- [ ] **Privacy policy URL and support URL** on Nina’s own website. The draft text is in
-  [store/privacy.md](store/privacy.md), and the listing copy is in [store/listing.md](store/listing.md).
+- [ ] **Privacy policy and support pages.** The API serves them at `/privacy/` and `/support/`
+  once it is hosted, and the app links to them. Approve the policy text (see
+  [store/privacy.md](store/privacy.md)); the listing copy is in [store/listing.md](store/listing.md)
+  and the console steps in [store/submission.md](store/submission.md).
 - [ ] **Public contact email** for the Google Play listing.
 - [ ] **Availability.** Confirm Kosovo, and any other countries, in both consoles.
 - [ ] **Screenshots.** Approve the iPhone screenshots in `store/screenshots/ios`. Android

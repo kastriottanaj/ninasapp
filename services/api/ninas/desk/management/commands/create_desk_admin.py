@@ -19,8 +19,16 @@ class Command(BaseCommand):
         parser.add_argument("--email", default="")
         parser.add_argument("--password-env", help="Read the password from this environment variable.")
         parser.add_argument("--totp", action="store_true", help="Create a TOTP device and print its QR code.")
+        parser.add_argument(
+            "--catalog",
+            action="store_true",
+            help=(
+                "Also let this administrator edit the menu, delivery zones and restaurant settings "
+                "(including the privacy and support page details) in the Django admin at /django-admin/."
+            ),
+        )
 
-    def handle(self, *args, username, email, password_env, totp, **options):
+    def handle(self, *args, username, email, password_env, totp, catalog=False, **options):
         User = get_user_model()
         if password_env:
             password = os.environ.get(password_env, "")
@@ -37,6 +45,9 @@ class Command(BaseCommand):
         user.save()
         user.user_permissions.add(Permission.objects.get(codename="access_desk", content_type__app_label="orders"))
         self.stdout.write(self.style.SUCCESS(f"{'Created' if created else 'Updated'} desk administrator '{username}'."))
+        if catalog:
+            self._grant_catalog(user)
+            self.stdout.write("They can now edit the menu, zones and restaurant settings at /django-admin/.")
 
         if totp:
             TOTPDevice.objects.filter(user=user).delete()
@@ -51,3 +62,19 @@ class Command(BaseCommand):
             except Exception:  # pragma: no cover - terminal without QR support
                 pass
             self.stdout.write(device.config_url)
+
+    CATALOG_PERMISSIONS = [
+        "view_menuitem", "add_menuitem", "change_menuitem", "delete_menuitem",
+        "view_deliveryzone", "add_deliveryzone", "change_deliveryzone", "delete_deliveryzone",
+        "view_restaurantsettings", "change_restaurantsettings",
+    ]
+
+    def _grant_catalog(self, user):
+        from ninas.catalog.models import RestaurantSettings
+
+        RestaurantSettings.load()  # the one settings row exists, so it can be edited (never added twice)
+        user.is_staff = True  # the Django admin; in production it also asks for the TOTP code
+        user.save(update_fields=["is_staff"])
+        user.user_permissions.add(
+            *Permission.objects.filter(content_type__app_label="catalog", codename__in=self.CATALOG_PERMISSIONS)
+        )

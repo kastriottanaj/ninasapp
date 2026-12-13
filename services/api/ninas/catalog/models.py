@@ -66,6 +66,15 @@ class DeliveryZone(models.Model):
         return f"{self.name} ({self.fee_cents} c)"
 
 
+def validate_contact_phone(value: str) -> None:
+    from ninas.orders.phone import InvalidPhone, normalise_phone
+
+    try:
+        normalise_phone(value)
+    except InvalidPhone as exc:
+        raise ValidationError("Enter a valid phone number, e.g. +383 44 123 456.") from exc
+
+
 class RestaurantSettings(models.Model):
     """Singleton (pk=1) holding the restaurant's configurable operating details."""
 
@@ -79,6 +88,16 @@ class RestaurantSettings(models.Model):
     delivery_estimate_max = models.PositiveIntegerField(null=True, blank=True)
     pickup_estimate_min = models.PositiveIntegerField(null=True, blank=True)
     pickup_estimate_max = models.PositiveIntegerField(null=True, blank=True)
+    # Shown on the public privacy and support pages (/privacy/, /support/), which the App Store
+    # and Google Play listings and the app itself link to. Fill them in before the first release.
+    legal_name = models.CharField(
+        max_length=120, blank=True, help_text="Legal business name: the data controller in the privacy policy."
+    )
+    legal_address = models.CharField(max_length=200, blank=True, help_text="Business address for the privacy policy.")
+    contact_email = models.EmailField(blank=True, help_text="Public address for guests and data requests.")
+    contact_phone = models.CharField(
+        max_length=32, blank=True, validators=[validate_contact_phone], help_text="Restaurant phone, e.g. +383 44 123 456."
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -88,6 +107,17 @@ class RestaurantSettings(models.Model):
     def load(cls) -> "RestaurantSettings":
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    # The fields the public pages need, with the label used when one is missing.
+    PUBLIC_DETAILS = {
+        "legal_name": "legal business name",
+        "legal_address": "business address",
+        "contact_email": "contact email",
+        "contact_phone": "contact phone",
+    }
+
+    def missing_public_details(self) -> list[str]:
+        return [label for field, label in self.PUBLIC_DETAILS.items() if not getattr(self, field).strip()]
 
     def __str__(self) -> str:
         return "Restaurant settings"

@@ -8,9 +8,10 @@ import { getReceipt } from '@/api/client';
 import type { OrderStatus } from '@/api/types';
 import { Icon } from '@/components/Icon';
 import { StickyFooter } from '@/components/StickyFooter';
-import { Button, Notice, T, Wordmark } from '@/components/ui';
+import { Button, Notice, T, TextLink, Wordmark } from '@/components/ui';
 import { sq } from '@/i18n/sq';
 import { euro } from '@/lib/money';
+import { openPublicPage } from '@/lib/pages';
 import { statusSentence } from '@/lib/status';
 import { findReceipt } from '@/state/receipts';
 import { c, font, gutter, radius } from '@/theme';
@@ -121,6 +122,7 @@ export default function ReceiptScreen() {
                 <T style={styles.serif}>{sq.receipt.payment}</T>
               </View>
             </View>
+            <TextLink label={sq.receipt.help} accessibilityHint={sq.info.opensPage} onPress={() => openPublicPage('support')} style={styles.help} />
           </>
         ) : null}
       </ScrollView>
@@ -150,6 +152,7 @@ function Steps({ status }: { status: OrderStatus }) {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: gutter, paddingTop: 24, paddingBottom: 24 },
+  help: { alignSelf: 'center', marginTop: 10 },
   thanks: { fontFamily: font.serif, fontSize: 42, lineHeight: 50, textAlign: 'center', color: c.ink, marginTop: 18 },
   number: { textAlign: 'center', color: c.muted, marginTop: 4, fontFamily: font.semibold },
   status: { backgroundColor: c.sage, borderRadius: radius.card, padding: 14, marginTop: 18, gap: 12 },

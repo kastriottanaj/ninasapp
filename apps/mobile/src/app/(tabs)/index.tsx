@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useMenu } from '@/api/queries';
+import { InfoFooter } from '@/components/InfoFooter';
 import { LatestOrder } from '@/components/LatestOrder';
 import { AddressSelector, CategoryChips, DishRow, DishTile, FulfillmentSwitch, HeroCard, SearchField } from '@/components/Shop';
 import { Button, Heading, Notice, T } from '@/components/ui';
@@ -68,6 +69,7 @@ export default function HomeScreen() {
           <Button variant="secondary" label={sq.home.seeMenu} onPress={() => router.navigate('/menu')} style={{ marginTop: 13 }} />
         </>
       )}
+      <InfoFooter />
     </ScrollView>
   );
 }

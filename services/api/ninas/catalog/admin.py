@@ -18,3 +18,23 @@ class DeliveryZoneAdmin(admin.ModelAdmin):
 @admin.register(RestaurantSettings)
 class RestaurantSettingsAdmin(admin.ModelAdmin):
     list_display = ("pickup_name", "accepting_orders", "updated_at")
+    fieldsets = (
+        (None, {"fields": ("accepting_orders",)}),
+        (
+            "Pickup point and estimates",
+            {
+                "fields": (
+                    "pickup_name", "pickup_address", ("pickup_lat", "pickup_lng"),
+                    ("delivery_estimate_min", "delivery_estimate_max"),
+                    ("pickup_estimate_min", "pickup_estimate_max"),
+                )
+            },
+        ),
+        (
+            "Privacy and support pages",
+            {
+                "description": "Shown on /privacy/ and /support/, which the app and both store listings link to.",
+                "fields": ("legal_name", "legal_address", "contact_email", "contact_phone"),
+            },
+        ),
+    )

@@ -36,6 +36,14 @@ PICKUP = {
     "pickup_estimate_max": 20,
 }
 
+# Fictional details for the privacy and support pages in development. NOT the owner's details.
+CONTACT = {
+    "legal_name": "Nina’s (demo)",
+    "legal_address": "Prishtinë (adresa e lokalit – demo)",
+    "contact_email": "info@example.com",
+    "contact_phone": "+383 38 000 000",
+}
+
 # QA addresses used by tests and the demo flow (fictional guests).
 SAMPLE_QENDER = {"lat": 42.6583, "lng": 21.1581, "address_line": "Rr. Garibaldi, 12"}
 SAMPLE_PERIFERI = {"lat": 42.6420, "lng": 21.1900, "address_line": "Rr. Shembull, 40"}

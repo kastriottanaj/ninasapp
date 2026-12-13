@@ -9,9 +9,10 @@ import type { Quote } from '@/api/types';
 import { Icon } from '@/components/Icon';
 import { AddressSelector, Bill } from '@/components/Shop';
 import { StickyFooter } from '@/components/StickyFooter';
-import { Button, Field, Heading, Notice, T } from '@/components/ui';
+import { Button, Field, Heading, Notice, T, TextLink } from '@/components/ui';
 import { sq } from '@/i18n/sq';
 import { euro } from '@/lib/money';
+import { openPublicPage } from '@/lib/pages';
 import { looksLikePhone } from '@/lib/phone';
 import { problemMessages } from '@/lib/problems';
 import { useCart } from '@/state/cart';
@@ -174,6 +175,10 @@ export default function CheckoutScreen() {
           ? problemMessages(quote.data.problems, index).map((m) => <Notice key={m} tone="warn" text={m} />)
           : null}
         {failure ? <Notice tone="warn" text={failure} /> : null}
+        <View style={styles.privacy}>
+          <T style={styles.privacyText}>{sq.checkout.privacyNote}</T>
+          <TextLink label={sq.info.privacy} accessibilityHint={sq.info.opensPage} onPress={() => openPublicPage('privacy')} />
+        </View>
       </ScrollView>
       <StickyFooter>
         {shown ? (
@@ -206,6 +211,8 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: gutter, paddingTop: 6, paddingBottom: 24 },
   guest: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.sage, borderRadius: radius.control, padding: 13 },
   pay: { backgroundColor: c.sage, borderRadius: radius.control, padding: 13, marginTop: 10, gap: 3 },
+  privacy: { marginTop: 14 },
+  privacyText: { fontSize: 13, color: c.muted },
   summary: { gap: 2 },
   summaryPlace: { fontFamily: font.semibold, fontSize: 14 },
   summaryLine: { fontSize: 13, color: c.muted },

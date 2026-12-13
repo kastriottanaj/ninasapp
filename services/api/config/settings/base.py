@@ -149,6 +149,8 @@ LOGGING = {
 # --- Nina's business settings ------------------------------------------------------------------------
 NINAS = {
     "QUOTE_TTL_SECONDS": env.int("NINAS_QUOTE_TTL_SECONDS", default=600),
+    # purge_guest_data erases guest details after this many days; the privacy page states it.
+    "GUEST_DATA_RETENTION_DAYS": env.int("NINAS_GUEST_DATA_RETENTION_DAYS", default=90),
     # Production requires a confirmed TOTP device for the desk administrator.
     "REQUIRE_ADMIN_MFA": env.bool("NINAS_REQUIRE_ADMIN_MFA", default=True),
     # Demo fixtures may only be loaded where this is true (never in staging/production).

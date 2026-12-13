@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
@@ -16,9 +17,14 @@ class Command(BaseCommand):
     )
 
     def add_arguments(self, parser):
-        parser.add_argument("--days", type=int, default=90, help="Keep guest details this many days (default 90).")
+        parser.add_argument(
+            "--days", type=int, default=None,
+            help="Keep guest details this many days (default: NINAS_GUEST_DATA_RETENTION_DAYS, 90).",
+        )
 
     def handle(self, *args, days, **options):
+        if days is None:
+            days = settings.NINAS["GUEST_DATA_RETENTION_DAYS"]
         if days < 1:
             raise CommandError("--days must be at least 1")
         now = timezone.now()

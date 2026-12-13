@@ -100,6 +100,7 @@ export const sq = {
     acceptRevised: 'Prano porosinë e rishikuar',
     notEligible: 'Kjo porosi nuk mund të dërgohet ashtu siç është.',
     keyConflict: 'Diçka ndryshoi gjatë dërgimit. Provo përsëri.',
+    privacyNote: 'Të dhënat e tua përdoren vetëm për këtë porosi.',
   },
   receipt: {
     thanks: 'Faleminderit!',
@@ -122,6 +123,13 @@ export const sq = {
     missing: 'Kjo faturë nuk u gjet në këtë pajisje.',
     refreshFailed: 'Statusi nuk u rifreskua. Do provojmë përsëri.',
     pickupAt: (name: string) => `Merr te ${name}`,
+    help: 'Ndihmë për porosinë',
+  },
+  info: {
+    privacy: 'Politika e privatësisë',
+    support: 'Ndihmë dhe kontakt',
+    opensPage: 'Hap faqen në shfletues',
+    version: (v: string) => `Versioni ${v}`,
   },
   common: { back: 'Kthehu', retry: 'Provo përsëri', close: 'Mbyll' },
 } as const;

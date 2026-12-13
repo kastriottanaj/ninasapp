@@ -1,15 +1,16 @@
 # Store listing: copy and assets
 
 Draft for the owner to confirm. Nothing has been entered in App Store Connect or the Play Console.
-Items in ⟨angle brackets⟩ need the owner’s details.
+Items in ⟨angle brackets⟩ need the owner’s details. The order of the console steps is in
+[submission.md](submission.md).
 
 ## Languages
 
 * **Google Play:** Albanian as the default listing language, with English as a second listing.
   Check that Albanian is offered when you create the listing.
-* **App Store:** App Store Connect may not offer Albanian as a listing language; Kosovo’s
-  storefront defaults to English (U.K.). If Albanian is not offered, use the English copy below
-  in the default localization. The app itself stays in Albanian.
+* **App Store:** App Store Connect offers no Albanian listing language (checked on 13 December
+  2026). Kosovo’s and Albania’s storefronts default to English (U.K.), so make English (U.K.)
+  the primary language and use the English copy below. The app itself stays in Albanian.
 
 ## Albanian (sq)
 
@@ -74,14 +75,16 @@ Add the city to the keywords once the owner confirms the delivery area.
 | Target audience (Play) | 18 and over (owner to confirm) | Keeps the app outside the Families programme. Ordering food has no age gate |
 | App access (Play) / sign-in (Apple) | No login needed | Every feature works without an account |
 | Copyright (Apple) | © 2026 ⟨legal business name⟩ | |
-| Support URL | ⟨https://…/support⟩ | Must show a way to contact the restaurant |
-| Privacy policy URL | ⟨https://…/privacy⟩ | Text drafted in `privacy.md` |
+| Support URL | `https://⟨api-host⟩/support/` | Served by the API. It shows the phone, email and pickup point from Django admin → Restaurant settings |
+| Privacy policy URL | `https://⟨api-host⟩/privacy/` | Served by the API, in Albanian with English below. The app links to the same page |
 | Contact email (Play) | ⟨email⟩ | Shown publicly on the listing |
 | Availability | Kosovo first (owner to confirm) | Check that Kosovo appears in each console’s country list. Apple lists a Kosovo storefront; Google’s list was not checked here |
 
 **Note for App Review (Apple) and the pre-launch review (Google):**
 
 > Guests order without an account, so no demo login is needed. A confirmed order goes to the restaurant as a real order. If you place one, please choose “Merr në lokal” (pickup) and enter the name “App Review”. Location permission is requested only after the user taps “Përdor lokacionin tim” on the delivery screen; the pin can also be placed by hand without location access. Payment is cash on delivery or pickup; there are no in-app payments.
+>
+> The app is in Albanian. “Shto” adds a dish, “Shporta” is the cart, “Merr në lokal” is pickup and “Konfirmo porosinë” confirms the order. The privacy policy and the support page are linked at the end of the home screen (“Politika e privatësisë”, “Ndihmë dhe kontakt”).
 
 ## Assets
 
@@ -90,8 +93,8 @@ Add the city to the keywords once the owner confirms the delivery area.
 | App Store icon 1024×1024, no alpha | `apps/mobile/assets/brand/icon.png` | Rebuilt from the 190 px wordmark; replace with a render of the logo master |
 | Google Play icon 512×512 | `docs/store/assets/play-icon-512.png` | Same |
 | Google Play feature graphic 1024×500 | `docs/store/assets/play-feature-graphic.jpg` | Wordmark and tagline only (no photos) |
-| iPhone screenshots | `docs/store/screenshots/ios/1320x2868/` (iPhone 18 Pro Max) and `ios/1206x2622/` (iPhone 18 Pro) | Six per size, captured on 12 December 2026 from the native app on the iOS 27.2 simulator. Confirm the required sizes in App Store Connect before uploading |
-| Android phone screenshots | — | Not captured: no Android build or emulator in this environment (see `builds.md`) |
+| iPhone screenshots | `docs/store/screenshots/ios/1320x2868/` (iPhone 18 Pro Max) and `ios/1206x2622/` (iPhone 18 Pro) | Six per size, retaken on 13 December 2026 from the native app on the iOS 27.2 simulator. Apple accepts both sizes (checked on 13 December 2026), from one to ten per size; no iPad screenshots for an iPhone-only app |
+| Android phone screenshots | — | Not captured: no Android build or emulator in this environment (see `builds.md`). Google Play needs 2–8, PNG or JPEG, each side 320–3,840 px, the long side at most 2.3 × the short side. Use screenshots from the Android app, since the iPhone ones show iOS |
 
 The iPhone screenshots, in upload order:
 

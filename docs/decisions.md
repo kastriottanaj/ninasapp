@@ -18,6 +18,7 @@ captures are in `screenshots/reference/`; the built screens are in `screenshots/
 | 8 | “Mbërritja e parashikuar 30–40 min” always shown | Shown only when the restaurant set an estimate (seeded at 30–40 for delivery and 15–20 for pickup) | The brief: estimate only when the restaurant configured one |
 | 9 | — | Status line and four steps on the receipt (Dërguar → Në përgatitje → Gati → Përfunduar), refreshed every 10 s while visible | The accepted status has to reach the guest’s receipt |
 | 10 | — | A green “Porosia #… ” card on Kreu reopens the latest receipt | The receipt must be recoverable after a restart |
+| 11 | — | “Politika e privatësisë · Ndihmë dhe kontakt” and the version at the end of Kreu (`20-kreu-privatesia-ndihme.jpg`); one line and the policy link under the checkout form (`23-…`); “Ndihmë për porosinë” under the receipt (`24-…`). Each opens the API’s page in the in-app browser (`21-…`, `22-…`) | Apple and Google both require the privacy policy inside the app as well as on the listing. The support page gives guests the restaurant’s phone to change or cancel an order. The links sit below the content, so the prototype’s screens are unchanged above them |
 
 The bottom tabs use the JavaScript tab bar, not native tabs. It reproduces the reference tab bar
 exactly: cream background, forest active colour, bold label, count badge.
@@ -61,6 +62,10 @@ exactly: cream background, forest active colour, bold label, count badge.
   missing. A production build also stops on plain HTTP or on OpenStreetMap’s public tiles. EAS
   keeps the build numbers. The development launcher (`expo-dev-client`) exists only in debug
   builds. Details are in `builds.md`.
+* **Privacy and support pages.** The API serves them (`/privacy/`, `/support/`) as plain HTML
+  with no scripts. The owner’s legal name and contact details come from Restaurant settings, so
+  the pages, the app’s links and both store listings stay in step. A missing detail shows as a
+  visible ⟨…⟩ marker and a `check --database default` warning, never as a silent gap.
 * **Native check.** No UI-automation tool is installed on this Mac. `tools/ios-sim-order.mjs`
   therefore drives the development build through Metro’s debugger connection, by accessibility
   label, and calls the same handlers a tap reaches. Everything else in that run is the native

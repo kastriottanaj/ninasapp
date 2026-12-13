@@ -27,8 +27,8 @@ Fonts and food photos are bundled with the app. On the phone, the cart is kept i
 and receipt tokens in the Keychain (iOS) or Keystore-backed storage (Android). Android backups
 are disabled.
 
-**Retention.** `manage.py purge_guest_data --days 90`, run daily, erases name, phone, note,
-address and pin from orders older than 90 days and deletes expired price quotes. Order number,
+**Retention.** `manage.py purge_guest_data`, run daily, erases name, phone, note,
+address and pin from orders older than 90 days (`NINAS_GUEST_DATA_RETENTION_DAYS`) and deletes expired price quotes. Order number,
 dishes and totals stay for bookkeeping. The period is the owner’s decision; update the policy
 text below if it changes. Hosting-level access logs (IP addresses) follow the hosting provider’s
 settings and should be kept short.
@@ -69,8 +69,8 @@ party. Confirm this reading when filling in the form.
   refuse a non-HTTPS API address, and the API sets HSTS.
 * **Which account creation methods does your app support?** None. The guest-order flow has no
   accounts, so no account-deletion URL is required.
-* **Can users request deletion?** Yes: by contacting the restaurant (⟨email/phone⟩). Details are
-  also erased automatically after the retention period.
+* **Can users request deletion?** Yes: by contacting the restaurant, through the email and phone
+  on the support page. Details are also erased automatically after the retention period.
 
 | Data type (Play’s category) | Collected | Shared | Optional? | Purpose |
 | --- | --- | --- | --- | --- |
@@ -89,42 +89,24 @@ agreements with Nina’s. Data is not processed ephemerally: orders are stored.
 phones is Google’s service. As on iOS, these answers treat it as part of the platform. Confirm
 this reading when filling in the form.
 
-## Draft privacy policy (for the privacy URL)
+## The privacy policy page
 
-Fill in the ⟨…⟩ items. The owner is responsible for the final legal text.
+The API serves the policy at `https://⟨api-host⟩/privacy/`, in Albanian with an English version
+below it. It is the privacy policy URL for both store listings. The app links to it at the end
+of Kreu and under the checkout form. The support page `https://⟨api-host⟩/support/` explains how
+to change an order and how to ask for data to be deleted.
 
-### Shqip
+* **Text:** `services/api/ninas/catalog/templates/catalog/privacy.html`. It follows the sections
+  of this document: what is collected, why, who receives it, what stays on the phone, how long
+  it is kept, the guest’s rights (including a complaint to Kosovo’s Information and Privacy
+  Agency) and changes. When the text changes, update `POLICY_UPDATED` in
+  `services/api/ninas/catalog/views.py`.
+* **Owner’s details:** the legal business name, address, contact email and phone come from
+  Django admin → Restaurant settings. Until they are filled in, the page shows ⟨…⟩ markers and
+  `manage.py check --database default` reports `ninas.W001`.
+* **Retention period:** the page states `NINAS_GUEST_DATA_RETENTION_DAYS` (90 unless set), the
+  same value `purge_guest_data` applies.
+* **Recipients** are named by role: the hosting provider and the map provider. Once those are
+  chosen, the owner may name them in the text.
 
-> **Politika e privatësisë – Nina’s**
->
-> ⟨Emri ligjor i biznesit⟩, ⟨adresa⟩ (“Nina’s”, “ne”) e përdor aplikacionin Nina’s për të marrë porosi ushqimi.
->
-> **Çfarë mbledhim.** Kur porosit: emrin, numrin e telefonit, porosinë (pjatat dhe totalin) dhe, nëse dëshiron, një shënim. Për dërgesë: pikën në hartë dhe adresën që shkruan. Lokacioni i telefonit merret vetëm kur prek “Përdor lokacionin tim”, vetëm gjatë përdorimit të aplikacionit. Pikën mund ta vendosësh edhe me dorë.
->
-> **Pse.** Vetëm për ta përgatitur, dërguar ose dorëzuar porosinë dhe për të të kontaktuar për të. Nuk i shesim të dhënat, nuk shfaqim reklama dhe nuk të ndjekim në aplikacione ose faqe të tjera.
->
-> **Me kë.** Të dhënat ruhen në serverin tonë te ⟨ofruesi i hostimit⟩. Harta ngarkohet nga ⟨ofruesi i hartës⟩, i cili sheh zonën e hartës dhe adresën IP të telefonit. Për të sugjeruar emrin e rrugës, pika në hartë ose rruga që shkruan i dërgohet shërbimit të adresave të vetë telefonit (Apple në iPhone, Google në Android), pa emrin dhe pa numrin tënd.
->
-> **Sa kohë.** Emri, telefoni, shënimi, adresa dhe pika fshihen ⟨90⟩ ditë pas porosisë. Numri i porosisë dhe totali ruhen për kontabilitet.
->
-> **Të drejtat e tua.** Mund të kërkosh të shohësh ose të fshish të dhënat e tua te ⟨email⟩ ose ⟨telefoni⟩.
->
-> **Ndryshime.** Ndryshimet publikohen në këtë faqe. Përditësuar më ⟨data⟩.
-
-### English
-
-> **Privacy policy – Nina’s**
->
-> ⟨Legal business name⟩, ⟨address⟩ (“Nina’s”, “we”) uses the Nina’s app to take food orders.
->
-> **What we collect.** When you order: your name, phone number, the order (dishes and total) and, if you choose, a note. For delivery: the pin on the map and the address you type. Your phone’s location is read only when you tap “Përdor lokacionin tim”, and only while you use the app. You can also place the pin by hand.
->
-> **Why.** Only to prepare, deliver or hand over your order and to contact you about it. We do not sell data, show ads or track you across other apps or websites.
->
-> **With whom.** Data is stored on our server at ⟨hosting provider⟩. The map is loaded from ⟨map provider⟩, which sees the map area and your phone’s IP address. To suggest the street name, the pin or the street you type is sent to your phone’s own address service (Apple on iPhone, Google on Android), without your name or phone number.
->
-> **How long.** Name, phone, note, address and pin are deleted ⟨90⟩ days after the order. The order number and total are kept for bookkeeping.
->
-> **Your rights.** You can ask to see or delete your data at ⟨email⟩ or ⟨phone⟩.
->
-> **Changes.** Changes are published on this page. Last updated ⟨date⟩.
+The owner is responsible for the final legal wording. Have it reviewed before the first release.

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type TextInputProps, type TextProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 
 import { c, font, radius } from '@/theme';
 
@@ -56,9 +56,26 @@ export function Button({ label, amount, loading, disabled, variant = 'primary', 
   );
 }
 
-export function TextLink({ label, onPress, accessibilityHint }: { label: string; onPress: () => void; accessibilityHint?: string }) {
+export function TextLink({
+  label,
+  onPress,
+  accessibilityHint,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  accessibilityHint?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={8} accessibilityHint={accessibilityHint} style={{ paddingVertical: 8, alignSelf: 'flex-start' }}>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityHint={accessibilityHint}
+      style={[{ paddingVertical: 8, alignSelf: 'flex-start' }, style]}
+    >
       <T style={styles.textLink}>{label}</T>
     </Pressable>
   );

@@ -7,7 +7,10 @@ from ninas.catalog.models import DeliveryZone, MenuItem, RestaurantSettings
 
 
 class Command(BaseCommand):
-    help = "Load the demo menu, demo delivery zones (Qendër 1,50 €, Periferi 2,50 €) and pickup placeholder."
+    help = (
+        "Load the demo menu, demo delivery zones (Qendër 1,50 €, Periferi 2,50 €), the pickup placeholder "
+        "and fictional contact details."
+    )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -25,5 +28,7 @@ class Command(BaseCommand):
             DeliveryZone.objects.update_or_create(
                 name=name, defaults=dict(fee_cents=fee, polygon=polygon, priority=priority, is_active=True)
             )
-        RestaurantSettings.objects.update_or_create(pk=1, defaults={**demo_seed.PICKUP, "accepting_orders": True})
-        self.stdout.write(self.style.SUCCESS("Demo menu, zones and pickup placeholder loaded."))
+        RestaurantSettings.objects.update_or_create(
+            pk=1, defaults={**demo_seed.PICKUP, **demo_seed.CONTACT, "accepting_orders": True}
+        )
+        self.stdout.write(self.style.SUCCESS("Demo menu, zones, pickup placeholder and contact details loaded."))

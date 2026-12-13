@@ -1,0 +1,61 @@
+{% extends "catalog/page.html" %}{% load public_pages %}
+{% block title %}Politika e privatësisë – Nina’s{% endblock %}
+{% block content %}
+<h1>Politika e privatësisë – Nina’s</h1>
+<p class="meta">Përditësuar më {{ updated_sq }} · <a href="#en" hreflang="en">English</a></p>
+
+<p>{% detail r.legal_name "⟨emri ligjor i biznesit⟩" %}, {% detail r.legal_address "⟨adresa e biznesit⟩" %} (“Nina’s”, “ne”) e përdor aplikacionin Nina’s për të marrë porosi ushqimi dhe është përgjegjës për të dhënat e përshkruara këtu.</p>
+
+<h2>Çfarë mbledhim</h2>
+<p>Kur porosit: emrin, numrin e telefonit, porosinë (pjatat dhe totalin) dhe, nëse dëshiron, një shënim. Për dërgesë: pikën në hartë dhe adresën që shkruan.</p>
+<p>Lokacioni i telefonit merret vetëm kur prek “Përdor lokacionin tim” dhe vetëm gjatë përdorimit të aplikacionit. Pikën mund ta vendosësh edhe me dorë, pa leje për lokacionin. Aplikacioni nuk ka llogari, reklama, analitikë apo gjurmim.</p>
+
+<h2>Pse</h2>
+<p>Vetëm për ta përgatitur, dërguar ose dorëzuar porosinë dhe për të të kontaktuar për të. Nuk i shesim të dhënat, nuk shfaqim reklama dhe nuk të ndjekim në aplikacione ose faqe të tjera.</p>
+
+<h2>Me kë</h2>
+<p>Të dhënat ruhen në serverin tonë, te ofruesi ynë i hostimit. Harta ngarkohet nga ofruesi ynë i hartës, i cili sheh zonën e hartës dhe adresën IP të telefonit. Për të sugjeruar emrin e rrugës, pika në hartë ose rruga që shkruan i dërgohet shërbimit të adresave të vetë telefonit (Apple në iPhone, Google në Android), pa emrin dhe pa numrin tënd. Të dhënat nuk ua japim palëve të tjera.</p>
+
+<h2>Në telefon</h2>
+<p>Shporta ruhet në aplikacion. Fatura hapet me një kod privat që ruhet në hapësirën e sigurt të telefonit, prandaj hapet vetëm në telefonin me të cilin ke porositur.</p>
+
+<h2>Sa kohë</h2>
+<p>Emri, telefoni, shënimi, adresa dhe pika fshihen {{ retention_days }} ditë pas porosisë. Numri i porosisë, pjatat dhe totali ruhen për kontabilitet.</p>
+
+<h2>Të drejtat e tua</h2>
+<p>Mund të kërkosh t’i shohësh, t’i korrigjosh ose t’i fshish të dhënat e tua. Na shkruaj te {% if r.contact_email %}<a href="mailto:{{ r.contact_email }}">{{ r.contact_email }}</a>{% else %}{% detail "" "⟨email-i i kontaktit⟩" %}{% endif %} ose na telefono në {% if phone_href %}<a href="{{ phone_href }}">{{ r.contact_phone }}</a>{% else %}{% detail "" "⟨telefoni i kontaktit⟩" %}{% endif %}, me numrin e porosisë. Mund të ankohesh edhe te Agjencia për Informim dhe Privatësi e Kosovës.</p>
+
+<h2>Ndryshime</h2>
+<p>Ndryshimet publikohen në këtë faqe, me datën e përditësimit.</p>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>Privacy policy – Nina’s</h1>
+<p class="meta">Last updated {{ updated_en }}</p>
+
+<p>{% detail r.legal_name "⟨legal business name⟩" %}, {% detail r.legal_address "⟨business address⟩" %} (“Nina’s”, “we”) uses the Nina’s app to take food orders and is responsible for the data described here.</p>
+
+<h2>What we collect</h2>
+<p>When you order: your name, phone number, the order (dishes and total) and, if you choose, a note. For delivery: the pin on the map and the address you type.</p>
+<p>Your phone’s location is read only when you tap “Përdor lokacionin tim” (Use my location), and only while you use the app. You can also place the pin by hand, without location access. The app has no accounts, ads, analytics or tracking.</p>
+
+<h2>Why</h2>
+<p>Only to prepare, deliver or hand over your order and to contact you about it. We do not sell data, show ads or track you across other apps or websites.</p>
+
+<h2>With whom</h2>
+<p>Data is stored on our server, at our hosting provider. The map is loaded from our map provider, which sees the map area and your phone’s IP address. To suggest the street name, the pin or the street you type is sent to your phone’s own address service (Apple on iPhone, Google on Android), without your name or phone number. We do not give the data to anyone else.</p>
+
+<h2>On your phone</h2>
+<p>The cart is kept in the app. The receipt opens with a private code kept in the phone’s secure storage, so it opens only on the phone you ordered from.</p>
+
+<h2>How long</h2>
+<p>Name, phone, note, address and pin are deleted {{ retention_days }} days after the order. The order number, dishes and total are kept for bookkeeping.</p>
+
+<h2>Your rights</h2>
+<p>You can ask to see, correct or delete your data. Write to {% if r.contact_email %}<a href="mailto:{{ r.contact_email }}">{{ r.contact_email }}</a>{% else %}{% detail "" "⟨contact email⟩" %}{% endif %} or call {% if phone_href %}<a href="{{ phone_href }}">{{ r.contact_phone }}</a>{% else %}{% detail "" "⟨contact phone⟩" %}{% endif %}, with your order number. You can also complain to Kosovo’s Information and Privacy Agency.</p>
+
+<h2>Changes</h2>
+<p>Changes are published on this page, with the date of the update.</p>
+</section>
+{% endblock %}

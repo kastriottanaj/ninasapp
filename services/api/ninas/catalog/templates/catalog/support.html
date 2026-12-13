@@ -1,0 +1,54 @@
+{% extends "catalog/page.html" %}{% load public_pages %}
+{% block title %}Ndihmë dhe kontakt – Nina’s{% endblock %}
+{% block content %}
+<h1>Ndihmë dhe kontakt</h1>
+<p class="meta">Aplikacioni Nina’s · <a href="#en" hreflang="en">English</a></p>
+
+<div class="card">
+  <p>Telefoni: {% if phone_href %}<a href="{{ phone_href }}">{{ r.contact_phone }}</a>{% else %}{% detail "" "⟨telefoni i kontaktit⟩" %}{% endif %}</p>
+  <p>Email: {% if r.contact_email %}<a href="mailto:{{ r.contact_email }}">{{ r.contact_email }}</a>{% else %}{% detail "" "⟨email-i i kontaktit⟩" %}{% endif %}</p>
+  <p>Lokali: {{ r.pickup_name }}{% if r.pickup_address %}, {{ r.pickup_address }}{% endif %}</p>
+</div>
+
+<h2>Si ta ndryshoj ose ta anuloj porosinë?</h2>
+<p>Na telefono sa më shpejt dhe na trego numrin e porosisë. Pasi të fillojë përgatitja, porosia mund të mos ndryshohet më.</p>
+
+<h2>Si paguaj?</h2>
+<p>Me para në dorë, kur ta dorëzojmë porosinë ose kur ta marrësh në lokal.</p>
+
+<h2>Ku e shoh porosinë?</h2>
+<p>Te Kreu në aplikacion, ose te fatura që hapet pasi porosit. Fatura hapet vetëm në telefonin me të cilin ke porositur.</p>
+
+<h2>A më duhet llogari?</h2>
+<p>Jo. Porosit si mysafir, vetëm me emrin dhe numrin e telefonit.</p>
+
+<h2>Si i fshij të dhënat e mia?</h2>
+<p>Na shkruaj ose na telefono me numrin e porosisë. Përndryshe fshihen vetë {{ retention_days }} ditë pas porosisë. Shih <a href="{% url 'privacy' %}">Politikën e privatësisë</a>.</p>
+
+<hr>
+
+<section id="en" lang="en">
+<h1>Help and contact</h1>
+
+<div class="card">
+  <p>Phone: {% if phone_href %}<a href="{{ phone_href }}">{{ r.contact_phone }}</a>{% else %}{% detail "" "⟨contact phone⟩" %}{% endif %}</p>
+  <p>Email: {% if r.contact_email %}<a href="mailto:{{ r.contact_email }}">{{ r.contact_email }}</a>{% else %}{% detail "" "⟨contact email⟩" %}{% endif %}</p>
+  <p>Restaurant: {{ r.pickup_name }}{% if r.pickup_address %}, {{ r.pickup_address }}{% endif %}</p>
+</div>
+
+<h2>How do I change or cancel my order?</h2>
+<p>Call us as soon as possible with your order number. Once preparation has started, the order may no longer be changed.</p>
+
+<h2>How do I pay?</h2>
+<p>In cash, when we deliver the order or when you pick it up.</p>
+
+<h2>Where do I see my order?</h2>
+<p>On Kreu (Home) in the app, or on the receipt that opens after you order. The receipt opens only on the phone you ordered from.</p>
+
+<h2>Do I need an account?</h2>
+<p>No. You order as a guest, with just your name and phone number.</p>
+
+<h2>How do I delete my data?</h2>
+<p>Write to us or call us with your order number. Otherwise it is deleted automatically {{ retention_days }} days after the order. See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
+</section>
+{% endblock %}

@@ -22,12 +22,18 @@ Status:
 * **Builds are configured; nothing is published.** Development, preview and production builds
   are set up for both platforms. The iOS simulator builds run here. Store and phone builds wait
   for the owner’s accounts. See [`docs/builds.md`](docs/builds.md).
+* **Ready for store submission, apart from the owner’s accounts and details.** The API serves
+  the privacy policy and support pages that both stores require (`/privacy/`, `/support/`),
+  and the app links to them. The console steps, with every answer, are in
+  [`docs/store/submission.md`](docs/store/submission.md). Hosting the API and the desk:
+  [`docs/deploy.md`](docs/deploy.md).
 
 More documents:
 
 * Screenshots: [`docs/screenshots`](docs/screenshots).
 * Design departures: [`docs/decisions.md`](docs/decisions.md).
-* Store copy, privacy answers and iPhone screenshots: [`docs/store`](docs/store).
+* Store copy, privacy answers, iPhone screenshots and the submission steps: [`docs/store`](docs/store).
+* Hosting the API and the desk in production: [`docs/deploy.md`](docs/deploy.md).
 * Inputs still needed from Nina’s: [`docs/owner-checklist.md`](docs/owner-checklist.md).
 
 ---
@@ -50,13 +56,14 @@ python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env                      # then put a long random value in DJANGO_SECRET_KEY
 python manage.py migrate
-python manage.py seed_demo                # demo menu, Qendër/Periferi zones, pickup placeholder (dev only)
+python manage.py seed_demo                # demo menu, zones, pickup point and contact details (dev only)
 python manage.py load_inbox_fixtures      # five sample conversations for the desk inbox (dev only)
 
 # First desk admin. There is no public sign-up. The password is read from an env var, never typed into argv.
 read -s NINAS_ADMIN_PASSWORD && export NINAS_ADMIN_PASSWORD
 python manage.py create_desk_admin --username nina-admin --email owner@example.com --password-env NINAS_ADMIN_PASSWORD
 #   add --totp to enrol an authenticator app (required in staging/production; prints a QR code)
+#   add --catalog to let the same admin edit the menu, zones and restaurant details at /django-admin/
 
 # Apps (exact versions; lockfiles are committed)
 cd ../../apps/desk && npm ci
@@ -142,10 +149,10 @@ three channels, the channel filter and search, read state, and the demo reply bo
 reaches the server). It also checks that drafts survive polling, that linking an order is an
 admin action, and that the Channels dialog states are truthful. See [docs/inbox.md](docs/inbox.md).
 
-`npm run e2e:ios` places the same 9,00 € order in the native iOS app, in 11 checks. Location
+`npm run e2e:ios` places the same 9,00 € order in the native iOS app, in 12 checks. Location
 access is allowed and the simulator supplies the GPS fix. The admin accepts the order, and the
-check confirms the receipt follows and survives a restart. See
-[docs/builds.md](docs/builds.md).
+check confirms the receipt follows and survives a restart. It ends by opening the privacy
+policy and support links in the in-app browser. See [docs/builds.md](docs/builds.md).
 
 ## 5. Environments and configuration
 

@@ -38,3 +38,6 @@ apps/mobile/android/
 builds/
 tools/e2e-shots/
 .DS_Store
+
+# Django collectstatic output
+services/api/staticfiles/

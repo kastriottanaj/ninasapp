@@ -67,7 +67,8 @@ These steps need the publisher’s accounts. None of them has been done.
    the first store build.
 4. **Store records.** Create the app in App Store Connect and in the Play Console with the
    confirmed identifiers. Copy the listing text from [`store/listing.md`](store/listing.md) and
-   the privacy answers from [`store/privacy.md`](store/privacy.md).
+   the privacy answers from [`store/privacy.md`](store/privacy.md). The console steps, in order,
+   are in [`store/submission.md`](store/submission.md).
 
 ## 4. Signing ownership
 
@@ -123,9 +124,14 @@ npx expo run:ios --configuration Release
 Run `npx expo prebuild --platform ios --clean` again, without those variables, before going
 back to the development build.
 
+When it finishes, `run:ios` opens the app through a link, so iOS may ask “Open in “Nina’s
+Preview”?”. Either answer is fine; the app also opens from the home screen.
+
 **Native order check.** With the API, the desk and Metro running, and Nina’s Dev on a booted
 simulator, this script places the 9,00 € order in the iOS app and accepts it as the admin. It
-then checks that the receipt and Kreu follow, including after a restart:
+then checks that the receipt and Kreu follow, including after a restart. Last, it opens the
+privacy policy and support links from Kreu in the in-app browser and checks the addresses and
+the pages:
 
 ```bash
 cd tools && NINAS_E2E_ADMIN_PASSWORD=… npm run e2e:ios
@@ -255,7 +261,7 @@ builds use EAS or `eas build --local` with the real upload key.
 3. The tester opens the link, taps **Become a tester**, then installs **Nina’s** from Google
    Play.
 
-## 7. Store rules checked on 12 December 2026
+## 7. Store rules checked on 12 and 13 December 2026
 
 * **Google Play.**
   * New apps and updates must target Android API 36 (since 31 August 2026). The generated
@@ -269,9 +275,28 @@ builds use EAS or `eas build --local` with the real upload key.
   * Up to 100 internal and 10,000 external testers.
   * External testing needs Beta App Review.
   * Each build expires after a fixed period, so upload a fresh build before a test round.
-* **App Store screenshots.** Apple’s accepted iPhone sizes change with new devices. Confirm them
-  in App Store Connect before uploading. The captures in [`store/screenshots/ios`](store/screenshots/ios)
-  come from the largest current iPhone simulators.
+* **Both stores: privacy policy inside the app.** Apple (App Review Guideline 5.1.1(i)) and
+  Google (User Data policy) want the privacy policy linked on the listing and inside the app.
+  Google’s page must be public, not geofenced and not a PDF. Apple’s support URL must give an
+  easy way to make contact (1.5), and the backend must be live during review (2.1). The app
+  links to the API’s `/privacy/` and `/support/` pages.
+* **App Store screenshots.** 1320×2868 (6.9-inch) and 1206×2622 (6.3-inch) are both accepted,
+  one to ten per size, JPEG or PNG without transparency. An iPhone-only app needs no iPad
+  screenshots. The captures in [`store/screenshots/ios`](store/screenshots/ios) come from the
+  iPhone 18 Pro Max and iPhone 18 Pro simulators.
+* **App Store age ratings** now run 4+, 9+, 13+, 16+ and 18+. The questionnaire also covers
+  in-app controls, web access, user content, messaging, advertising and shared location. The
+  expected answers are in [`store/submission.md`](store/submission.md) (4+).
+* **Google Play listing assets.** 2 to 8 phone screenshots, each side 320–3,840 px and the long
+  side at most 2.3 × the short side. Icon 512×512 PNG; feature graphic 1024×500 JPEG or PNG
+  without transparency.
+* **`eas submit` for Android** now creates the app’s first release itself, on the internal
+  testing track; the app must already exist in the Play Console. It needs a Google service
+  account key stored in the Expo account.
+* **Pre-launch reports** run automatically on every upload to a Play testing track. Their test
+  devices type and tap through the app, so they can reach the order button.
+* **EAS on the free plan** includes up to 15 Android and 15 iOS builds and store submission
+  (expo.dev/pricing).
 * **Kosovo.**
   * Apple lists a Kosovo storefront (its default language is English (U.K.)). Check Kosovo
     under Pricing and Availability for this app.
@@ -282,19 +307,21 @@ builds use EAS or `eas build --local` with the real upload key.
 
 ## 8. Distribution record
 
-What ran on 12 December 2026, on a Mac with Xcode 27.2 and iOS 27.2 simulators. This Mac has no
-Java, no Android SDK and no Expo login. No download link, TestFlight build or store listing
-exists yet.
+What ran on 12 and 13 December 2026, on a Mac with Xcode 27.2 and iOS 27.2 simulators. This Mac
+has no Java, no Android SDK and no Expo login. No download link, TestFlight build or store
+listing exists yet.
 
 | Check | Result | Evidence or blocker |
 | --- | --- | --- |
 | Expo config, all three variants | ✅ Ran | Names, identifiers, version 1.0.0, build 1 and version code 1 resolve. A preview build without an API address, a production build on plain HTTP, and a production build with OpenStreetMap tiles each stop with a clear error. `expo-doctor`: 20 of 20 checks pass |
 | Production native projects (`expo prebuild`) | ✅ Ran | **iOS:** bundle ID `com.ninas.customer`, link scheme `ninas` only, no arbitrary HTTP loads. The development launcher adds two local-network entries; its build step removes them from release builds. **Android:** fine and coarse location, internet and vibrate only. No background location, microphone, overlay or storage. Plain HTTP and backups are off; targetSdk 36 |
 | Release JavaScript for Android and iOS (`npx expo export`, preview settings) | ✅ Ran | Both platforms compile to Hermes bytecode (3.1 MB each), the bundles an APK, AAB or IPA embeds. The preview API address is built in. No secret or admin credential is in either bundle |
-| iOS simulator, development build | ✅ Built and ran | `npx expo run:ios`: “Build Succeeded”, with the development launcher included. Installed on the iPhone 18 Pro Max and iPhone 18 Pro simulators; the app loads the menu from the local API |
-| iOS simulator, guest order of 9,00 € | ✅ 11 of 11 checks, on iPhone 18 Pro Max and on iPhone 18 Pro | `npm run e2e:ios`, details below |
-| App Store screenshots | ✅ Captured | `store/screenshots/ios/1320x2868` and `1206x2622`, from the same runs |
-| iOS simulator, Release build of Nina’s Preview | ⚠️ Started, not finished | A fresh Release build first downloads React Native’s binaries again. Here that ran at 28–180 KB/s, so it was stopped after 10 minutes. The command is in section 5 |
+| iOS simulator, development build | ✅ Built and ran | `npx expo run:ios`: “Build Succeeded”, with the development launcher included. Rebuilt on 13 December with the in-app browser for the privacy and support pages. Installed on the iPhone 18 Pro Max and iPhone 18 Pro simulators; the app loads the menu from the local API |
+| iOS simulator, guest order of 9,00 € | ✅ 12 of 12 checks, on iPhone 18 Pro Max and on iPhone 18 Pro (13 December) | `npm run e2e:ios`, details below. The twelfth check opens the privacy policy and support links in the in-app browser |
+| App Store screenshots | ✅ Captured, retaken on 13 December | `store/screenshots/ios/1320x2868` and `1206x2622`, from the same runs |
+| iOS simulator, Release build of Nina’s Preview | ✅ Built and ran (13 December) | `npx expo run:ios --configuration Release` with `APP_VARIANT=preview`: “Build Succeeded”, 0 errors. The app embeds its JavaScript (`main.jsbundle`), has no development launcher, and opened on its own to show the menu from the local API. The same Release configuration a store build uses |
+| Production API, rehearsed locally | ✅ Ran (13 December) | Production settings on a new, empty database, served by gunicorn: migrations, `collectstatic`, the deploy check, `/healthz`, the menu, `/privacy/`, `/support/` and the Django admin. See [deploy.md](deploy.md) § 8 |
+| Desk, production build | ✅ Ran (13 December) | `npm run build` (Next.js) succeeded |
 | Physical iPhone | ❌ Not run | No iPhone connected, and no Apple ID team in Xcode |
 | iPhone ad hoc build | ❌ Not run | Needs the paid Apple Developer Program, an Expo account and registered iPhones |
 | TestFlight | ❌ Not run | Needs the Apple Developer Program, an App Store Connect record with the confirmed bundle ID, and the publisher’s approval to upload |
@@ -313,6 +340,9 @@ In the iOS order check:
    it.
 5. The admin accepted the order, the receipt changed to “Po përgatitet”, and Kreu reopened that
    receipt after a restart.
+6. Kreu’s “Politika e privatësisë” and “Ndihmë dhe kontakt” opened the API’s `/privacy/` and
+   `/support/` pages in the in-app browser, and both pages answered.
 
-The check passed on both simulators before and after the development launcher was added. The
-runs left fictional orders #1007–#1013 in the development database.
+The check passed on both simulators before and after the development launcher was added, and
+again on 13 December with the privacy and support links. The runs left fictional orders in the
+development database.

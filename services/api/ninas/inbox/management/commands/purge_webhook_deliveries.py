@@ -5,12 +5,14 @@ from django.utils import timezone
 
 from ninas.inbox.models import WebhookDelivery
 
+RAW_DELIVERY_DAYS = 30  # the privacy page states this period
+
 
 class Command(BaseCommand):
     help = "Delete raw webhook bodies older than N days (messages are kept). Run daily."
 
     def add_arguments(self, parser):
-        parser.add_argument("--days", type=int, default=30)
+        parser.add_argument("--days", type=int, default=RAW_DELIVERY_DAYS)
 
     def handle(self, *args, days, **options):
         if days < 1:

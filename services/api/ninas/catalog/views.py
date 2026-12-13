@@ -9,6 +9,8 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
+from ninas.inbox.management.commands.purge_webhook_deliveries import RAW_DELIVERY_DAYS
+
 from .models import MenuPhoto, RestaurantSettings
 
 # Change this date whenever the policy text in templates/catalog/privacy.html changes.
@@ -44,6 +46,8 @@ def _page(request, template: str):
             "r": restaurant,
             "phone_href": _phone_href(restaurant.contact_phone),
             "retention_days": settings.NINAS["GUEST_DATA_RETENTION_DAYS"],
+            "inbox_retention_days": settings.NINAS["INBOX_RETENTION_DAYS"],
+            "raw_delivery_days": RAW_DELIVERY_DAYS,
             "updated_sq": f"{POLICY_UPDATED.day} {MONTHS_SQ[POLICY_UPDATED.month - 1]} {POLICY_UPDATED.year}",
             "updated_en": f"{POLICY_UPDATED.day} {MONTHS_EN[POLICY_UPDATED.month - 1]} {POLICY_UPDATED.year}",
         },

@@ -47,9 +47,20 @@ owner before a public release. Nothing here has been bought, registered or submi
 
 ## Messaging (unified inbox)
 
-- [ ] **Instagram.** A professional account linked to a Meta app (App Review for messaging permissions).
-- [ ] **WhatsApp.** A WhatsApp Business Platform account (business verification, phone number).
-- [ ] **Viber.** A Viber bot or Business Messages account.
+Steps for each channel: [inbox.md](inbox.md) § Connecting a channel (checked 13 December 2026).
+
+- [ ] **Instagram.** Nina’s professional account, added to a Meta app with Instagram login. The
+  app goes Live with the privacy URL. Meta may require App Review and Business Verification.
+  Staff keep replying in the Instagram app, and their replies show in the desk.
+- [ ] **WhatsApp: choose the reply route first.**
+  * **Coexistence** keeps the WhatsApp Business app on the same number. Meta offers it only
+    through a Solution Partner or Tech Provider (Embedded Signup), so choose a partner.
+  * Without it, the number leaves the WhatsApp Business app, and the desk cannot send replies yet.
+- [ ] **Viber.** Bots are available only on commercial terms (since February 2024), through Viber
+  or a partner, so expect a fee. A bot has no in-app inbox: staff could read messages in the desk
+  but not reply until a reply feature is built.
+- [ ] **Conversation retention.** Conversations are deleted 365 days after the last message
+  (`NINAS_INBOX_RETENTION_DAYS`). Confirm the period; the privacy page states it.
 - [ ] **Approval to point production webhooks at the API.** We will not change production messaging routes, or send test messages to real customers, without explicit approval.
 
 ## Approvals we will ask for explicitly

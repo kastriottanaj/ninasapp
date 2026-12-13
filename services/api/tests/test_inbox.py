@@ -507,3 +507,88 @@ def test_the_log_filter_masks_webhook_verification_tokens():
     record = logging.LogRecord("django.server", logging.INFO, __file__, 1, '"GET /webhooks/instagram?hub.mode=subscribe&hub.verify_token=short&hub.challenge=123" 200 3', None, None)
     RedactSecretsFilter().filter(record)
     assert "short" not in record.getMessage() and "hub.verify_token=[redacted]" in record.getMessage()
+
+
+# ── Connecting the real accounts ─────────────────────────────────────────────────────────────
+
+
+def wa_echo_payload(echoes, *, account=fx.WHATSAPP_ACCOUNT, phone_id=fx.WHATSAPP_PHONE_ID, metadata=True):
+    value = {"messaging_product": "whatsapp", "message_echoes": echoes}
+    if metadata:
+        value["metadata"] = {"display_phone_number": "38338000000", "phone_number_id": phone_id}
+    return {"object": "whatsapp_business_account", "entry": [{"id": account, "changes": [{"field": "smb_message_echoes", "value": value}]}]}
+
+
+def wa_echo(wamid, *, to="38344000003", to_user_id="XK.1000000000000000003", minutes_ago=0, **content):
+    return {
+        "from": "38338000000",
+        "to": to,
+        "to_user_id": to_user_id,
+        "id": wamid,
+        "timestamp": str(int(ago(minutes_ago).timestamp())),
+        **content,
+    }
+
+
+def test_whatsapp_app_replies_with_coexistence_join_the_guests_thread():
+    contacts = [fx.whatsapp_contact("38344000003", "XK.1000000000000000003", "Drita S.")]
+    asked = fx.whatsapp_payload([wa_message("text", "wamid.Q1", minutes_ago=3, text={"body": "A sillni deri në Dardani?"})], contacts)
+    assert post_meta("whatsapp", asked).status_code == 200
+    thread = Thread.objects.get(channel="whatsapp")
+    assert thread.unread_count == 1
+
+    reply = wa_echo_payload([wa_echo("wamid.R1", type="text", text={"body": "Po, deri në 30 minuta."})])
+    assert post_meta("whatsapp", reply).status_code == 200
+    thread.refresh_from_db()
+    assert Thread.objects.filter(channel="whatsapp").count() == 1  # the same guest, the same thread
+    out = Message.objects.get(provider_message_id="wamid.R1")
+    assert (out.direction, out.body, out.thread_id) == ("out", "Po, deri në 30 minuta.", thread.id)
+    assert thread.unread_count == 0 and thread.display_name == "Drita S."  # a reply from the app means it was seen
+
+    # Retried and non-text echoes behave like the guest's messages.
+    assert post_meta("whatsapp", reply).status_code == 200
+    assert Message.objects.filter(provider_message_id="wamid.R1").count() == 1
+    photo = wa_echo_payload([wa_echo("wamid.R2", type="image", image={"caption": "Menyja e sotme", "id": "media-1"})])
+    post_meta("whatsapp", photo)
+    sent = Message.objects.get(provider_message_id="wamid.R2")
+    assert (sent.kind, sent.body, sent.attachment_types) == ("attachment", "Menyja e sotme", ["image"])
+
+
+def test_whatsapp_echoes_for_another_account_or_number_are_dropped():
+    for payload in (
+        wa_echo_payload([wa_echo("wamid.X1", type="text", text={"body": "x"})], account="1111"),
+        wa_echo_payload([wa_echo("wamid.X2", type="text", text={"body": "x"})], phone_id="2222"),
+    ):
+        assert post_meta("whatsapp", payload).status_code == 200
+    assert not Message.objects.exists()
+    # Without metadata the business account alone decides, and it is Nina's.
+    post_meta("whatsapp", wa_echo_payload([wa_echo("wamid.X3", type="text", text={"body": "ok"})], metadata=False))
+    assert Message.objects.filter(provider_message_id="wamid.X3", direction="out").exists()
+
+
+def test_instagram_accepts_either_configured_app_secret(settings):
+    settings.INBOX = {**settings.INBOX, "instagram": {**settings.INBOX["instagram"], "app_secret": "insta-app-secret, meta-app-secret"}}
+    for n, secret in enumerate(("insta-app-secret", "meta-app-secret")):
+        body = encode(ig_text(f"Pyetje {n}", mid=f"ig_two_{n}"))
+        assert post_meta("instagram", body=body, signature=meta_signature(body, secret)).status_code == 200
+    body = encode(ig_text("x", mid="ig_bad"))
+    assert post_meta("instagram", body=body, signature=meta_signature(body, "some-other-secret")).status_code == 403
+    assert Message.objects.filter(channel="instagram").count() == 2
+
+
+def test_purge_inbox_deletes_conversations_after_the_retention_period(settings):
+    load_samples()
+    old, recent = Thread.objects.order_by("id")[:2]
+    Thread.objects.filter(pk=old.pk).update(last_message_at=timezone.now() - timedelta(days=400))
+    out = io.StringIO()
+    call_command("purge_inbox", stdout=out)
+    assert "older than 365 days" in out.getvalue()
+    assert not Thread.objects.filter(pk=old.pk).exists() and not Message.objects.filter(thread_id=old.pk).exists()
+    assert Thread.objects.filter(pk=recent.pk).exists()
+
+    settings.NINAS = {**settings.NINAS, "INBOX_RETENTION_DAYS": 30}
+    Thread.objects.filter(pk=recent.pk).update(last_message_at=timezone.now() - timedelta(days=31))
+    call_command("purge_inbox", stdout=io.StringIO())
+    assert not Thread.objects.filter(pk=recent.pk).exists()
+    with pytest.raises(CommandError):
+        call_command("purge_inbox", "--days", "0", stdout=io.StringIO())

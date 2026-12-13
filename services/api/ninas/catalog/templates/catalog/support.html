@@ -22,8 +22,8 @@
 <h2>A më duhet llogari?</h2>
 <p>Jo. Porosit si mysafir, vetëm me emrin dhe numrin e telefonit.</p>
 
-<h2>Si i fshij të dhënat e mia?</h2>
-<p>Na shkruaj ose na telefono me numrin e porosisë. Përndryshe fshihen vetë {{ retention_days }} ditë pas porosisë. Shih <a href="{% url 'privacy' %}">Politikën e privatësisë</a>.</p>
+<h2 id="fshirja">Si i fshij të dhënat e mia?</h2>
+<p>Na shkruaj ose na telefono me numrin e porosisë, ose nga llogaria me të cilën na ke shkruar në Instagram, WhatsApp ose Viber. I fshijmë brenda 30 ditëve. Përndryshe të dhënat e porosisë fshihen vetë {{ retention_days }} ditë pas porosisë, dhe bisedat {{ inbox_retention_days }} ditë pas mesazhit të fundit. Shih <a href="{% url 'privacy' %}">Politikën e privatësisë</a>.</p>
 
 <hr>
 
@@ -48,7 +48,7 @@
 <h2>Do I need an account?</h2>
 <p>No. You order as a guest, with just your name and phone number.</p>
 
-<h2>How do I delete my data?</h2>
-<p>Write to us or call us with your order number. Otherwise it is deleted automatically {{ retention_days }} days after the order. See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
+<h2 id="data-deletion">How do I delete my data?</h2>
+<p>Write to us or call us with your order number, or from the account you messaged us with on Instagram, WhatsApp or Viber. We delete it within 30 days. Otherwise order details are deleted automatically {{ retention_days }} days after the order, and conversations {{ inbox_retention_days }} days after the last message. See the <a href="{% url 'privacy' %}">privacy policy</a>.</p>
 </section>
 {% endblock %}

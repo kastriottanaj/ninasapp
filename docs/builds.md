@@ -38,21 +38,24 @@ production build, so two uploads never collide. Read or set them with
 
 ## 3. One-time setup
 
-These steps need the publisher’s accounts. None of them has been done.
+Steps 1 and 2 (preview) were done on 13 December 2026. The rest need the publisher’s accounts.
 
-1. **Expo account.** Create it under the publisher’s name (an organisation, so access can be
-   shared). Then:
+1. **Expo account and EAS project.** The project is
+   [`@kastriottanajs-team/ninas`](https://expo.dev/accounts/kastriottanajs-team/projects/ninas)
+   (ID `e030253a-bc64-4361-a59f-43c4fb02fa8f`), on the developer’s team account, on the free
+   plan (15 Android and 15 iOS builds a month). `app.config.ts` holds the account and ID as
+   defaults. Neither is a secret. To move the project to an account owned by Nina’s, transfer
+   it on expo.dev, or set `EXPO_OWNER` and `EAS_PROJECT_ID` (or change the defaults) after
+   `npx eas-cli@latest init` there.
 
-   ```bash
-   npx eas-cli@latest login
-   npx eas-cli@latest init          # creates the EAS project and prints its ID
-   ```
-
-   `app.config.ts` is dynamic, so `init` cannot write the ID itself. Put the ID and the account
-   name in the environment as `EAS_PROJECT_ID` and `EXPO_OWNER`, or write both values into
-   `app.config.ts` and commit them. Neither is a secret.
+   `app.config.ts` never fails while a tool only reads it (`expo config`). EAS CLI reads it once
+   before it has loaded the EAS environment’s variables. Every command that builds still stops
+   without the right addresses.
 2. **Build-time addresses** for each EAS environment. Both are plaintext, because they ship
-   inside the app:
+   inside the app. The `preview` environment currently points at this Mac on the office Wi-Fi
+   (`http://192.168.1.11:8000`). A preview APK built with it reaches the API only while the phone
+   is on that Wi-Fi, the API runs with `0.0.0.0:8000`, and the Mac keeps that address. Point it
+   at the staging API once there is one. Example commands:
 
    ```bash
    npx eas-cli@latest env:set --environment preview    --name EXPO_PUBLIC_API_URL      --value https://staging-api.example.com --visibility plaintext

@@ -21,8 +21,9 @@ Status:
   each change within about a minute, with no app update. Only the administrator can open the desk
   or call its API; the customer app contains no staff address at all.
 * **The unified inbox works with sample conversations.** It shows Instagram, WhatsApp and Viber
-  in one list. Signed webhooks are in place; connecting the real accounts needs the owner’s
-  approval.
+  in one list, with each conversation’s channel. Signed webhooks are in place. Connecting the
+  real accounts needs the owner’s accounts and approval. The verified steps, and the reply route
+  each channel needs, are in [`docs/inbox.md`](docs/inbox.md).
 * **Builds are configured; nothing is published.** Development, preview and production builds
   are set up for both platforms. The iOS simulator builds run here. Store and phone builds wait
   for the owner’s accounts. See [`docs/builds.md`](docs/builds.md).

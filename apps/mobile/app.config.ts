@@ -13,6 +13,11 @@ if (!['development', 'preview', 'production'].includes(variant)) {
 }
 
 const BASE_ID = 'com.ninas.customer'; // provisional
+
+// The EAS project (expo.dev/accounts/kastriottanajs-team/projects/ninas). Neither value is a
+// secret. EXPO_OWNER and EAS_PROJECT_ID override them, e.g. after the project moves to Nina’s.
+const EXPO_OWNER = process.env.EXPO_OWNER || 'kastriottanajs-team';
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || 'e030253a-bc64-4361-a59f-43c4fb02fa8f';
 const VARIANTS: Record<Variant, { name: string; id: string; scheme: string }> = {
   development: { name: 'Nina’s Dev', id: `${BASE_ID}.dev`, scheme: 'ninas-dev' },
   preview: { name: 'Nina’s Preview', id: `${BASE_ID}.preview`, scheme: 'ninas-preview' },
@@ -33,18 +38,22 @@ const allowLocalHttp = variant !== 'production';
 
 // Preview and production builds carry a fixed API address (EAS environment variable or shell),
 // and production must use HTTPS and a licensed map tile provider. Fail the build, not the guest.
+// `expo config` only reads the config: EAS CLI reads it once before it has loaded the EAS
+// environment's variables, so reading never fails. Every command that builds does: prebuild,
+// export, run and the builds on EAS.
+const readingOnly = process.argv.slice(2).includes('config');
+function requireForBuild(ok: boolean, message: string) {
+  if (!ok && !readingOnly) throw new Error(message);
+}
 if (variant !== 'development') {
   const api = process.env.EXPO_PUBLIC_API_URL ?? '';
-  if (!/^https?:\/\/\S+$/.test(api)) {
-    throw new Error(`APP_VARIANT=${variant} needs EXPO_PUBLIC_API_URL (see docs/builds.md).`);
-  }
-  if (variant === 'production' && !api.startsWith('https://')) {
-    throw new Error('Production builds need an https:// EXPO_PUBLIC_API_URL.');
-  }
+  requireForBuild(/^https?:\/\/\S+$/.test(api), `APP_VARIANT=${variant} needs EXPO_PUBLIC_API_URL (see docs/builds.md).`);
+  requireForBuild(variant !== 'production' || api.startsWith('https://'), 'Production builds need an https:// EXPO_PUBLIC_API_URL.');
   const tiles = process.env.EXPO_PUBLIC_MAP_TILE_URL ?? '';
-  if (variant === 'production' && (!tiles.startsWith('https://') || tiles.includes('tile.openstreetmap.org'))) {
-    throw new Error('Production builds need EXPO_PUBLIC_MAP_TILE_URL from a tile provider with a usage agreement.');
-  }
+  requireForBuild(
+    variant !== 'production' || (tiles.startsWith('https://') && !tiles.includes('tile.openstreetmap.org')),
+    'Production builds need EXPO_PUBLIC_MAP_TILE_URL from a tile provider with a usage agreement.',
+  );
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -53,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: v.name,
     slug: 'ninas',
-    owner: process.env.EXPO_OWNER || undefined,
+    owner: EXPO_OWNER,
     version: VERSION,
     orientation: 'portrait',
     icon: './assets/brand/icon.png',
@@ -142,9 +151,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['expo-build-properties', { android: { usesCleartextTraffic: allowLocalHttp } }],
     ],
     experiments: { typedRoutes: true, reactCompiler: true },
-    extra: {
-      variant,
-      ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
-    },
+    extra: { variant, eas: { projectId: EAS_PROJECT_ID } },
   };
 };

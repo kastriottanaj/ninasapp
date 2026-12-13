@@ -33,8 +33,9 @@ lists them with placeholders.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | `true` | Only once the proxy replaces client-sent `X-Forwarded-Proto` and `X-Forwarded-For` |
 | `DJANGO_NUM_PROXIES` | `1` | Trusted proxy hops, for per-address rate limits |
 | `NINAS_GUEST_DATA_RETENTION_DAYS` | `90` | The privacy page states this period, and `purge_guest_data` applies it |
+| `NINAS_INBOX_RETENTION_DAYS` | `365` | Conversations are deleted this long after their last message (`purge_inbox`) |
 | `CACHE_URL` | Not set | Defaults to the database cache that `migrate` creates |
-| `INSTAGRAM_*`, `WHATSAPP_*`, `VIBER_*` | Empty | Leave empty until each account is approved (`docs/inbox.md`) |
+| `INSTAGRAM_*`, `WHATSAPP_*`, `VIBER_*` | Empty | Leave empty until each account is connected, following `docs/inbox.md` § Connecting a channel |
 
 HSTS is on by default. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_HSTS_PRELOAD` only when the
 whole domain is HTTPS-only.
@@ -95,6 +96,7 @@ Run once a day with the API’s environment (a cron job or the host’s schedule
 ```bash
 python manage.py purge_guest_data          # erases guest details after NINAS_GUEST_DATA_RETENTION_DAYS
 python manage.py purge_webhook_deliveries  # raw webhook bodies after 30 days
+python manage.py purge_inbox               # conversations NINAS_INBOX_RETENTION_DAYS after their last message
 python manage.py clearsessions             # expired desk sessions
 ```
 

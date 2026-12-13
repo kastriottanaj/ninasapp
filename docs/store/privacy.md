@@ -109,4 +109,9 @@ to change an order and how to ask for data to be deleted.
 * **Recipients** are named by role: the hosting provider and the map provider. Once those are
   chosen, the owner may name them in the text.
 
+* **Messages.** The page also covers what the desk’s inbox keeps from Instagram, WhatsApp and
+  Viber, and for how long. Those messages never pass through the app, so they are outside the App
+  Privacy and Data safety answers above. Meta’s app settings ask for the same privacy URL, and for
+  `https://⟨api-host⟩/support/#data-deletion` as the data-deletion instructions.
+
 The owner is responsible for the final legal wording. Have it reviewed before the first release.
